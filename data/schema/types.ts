@@ -102,6 +102,8 @@ export interface WorkoutEntry {
   sets?: number;
   /** Rest after each set of this entry, before whatever comes next. Overrides the workout default (the player never rests less than 3 s). */
   restSeconds?: number;
+  /** Seconds per repetition for this entry only, 1 to 20 (e.g. 6 for "Lower for three seconds"). Overrides the exercise's `tempoSeconds`. */
+  tempoSeconds?: number;
   /** A tip shown with this entry, e.g. "Lower for three seconds." */
   note?: string;
 }

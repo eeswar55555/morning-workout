@@ -49,6 +49,26 @@
         { "exerciseId": "cobra_stretch", "durationSeconds": 15, "sets": 2 },
         { "exerciseId": "childs_pose", "durationSeconds": 30 }
       ]
+    },
+    {
+      "id": "office_desk_reset_01",
+      "name": "Desk Break: Neck and Back Reset",
+      "description": "A 5-minute standing or seated reset for your neck, shoulders, upper back and hips during long office hours. No floor mat needed.",
+      "category": "mobility",
+      "difficulty": "beginner",
+      "restSeconds": 4,
+      "tags": ["neck", "spine", "posture", "desk_worker", "no_floor", "low_impact"],
+      "exercises": [
+        { "exerciseId": "standing_back_extension", "repetitions": 6 },
+        { "exerciseId": "overhead_reach", "repetitions": 6 },
+        { "exerciseId": "scapular_squeeze", "repetitions": 8 },
+        { "exerciseId": "good_morning_hinge", "repetitions": 6 },
+        { "exerciseId": "chin_tuck", "repetitions": 8 },
+        { "exerciseId": "neck_rotation", "durationSeconds": 25 },
+        { "exerciseId": "neck_isometric_hold", "durationSeconds": 6 },
+        { "exerciseId": "levator_scapulae_stretch", "durationSeconds": 20 },
+        { "exerciseId": "neck_side_stretch", "durationSeconds": 20 }
+      ]
     }
   ]
 }

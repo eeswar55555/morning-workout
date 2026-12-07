@@ -11,7 +11,7 @@
   var WEEK = 7;                        // the review window for "ready for the next week?" (calendar days, not plan content)
 
   var DEFAULTS = {
-    v: VERSION, start: null, planId: null, ack: false, reviewed: '',
+    v: VERSION, start: null, planId: null, ack: false, reviewed: '', lastReviewedWeek: -1, catchUpSeen: '',
     settings: { voice: true, rate: 1, voiceName: '', beep: true, vibrate: true, detail: 'auto', pace: 1, restStrength: 0, theme: 'auto', basePain: null },
     disabled: {}, dose: {}, history: [], pain: {}, counts: {},
     custom: { exercises: [], workouts: [], plans: [] }        // the user's own content; built-in content stays in data/*.json
@@ -29,21 +29,81 @@
   function daysBetween(a, b) { return Math.round((parseKey(b) - parseKey(a)) / 86400000); }
   function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return dateKey(d); }
 
-  /* ---------- storage ---------- */
-  function load() {
-    var raw = null;
-    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { raw = null; }
-    S = clone(DEFAULTS);
-    if (raw && typeof raw === 'object') {
-      for (var k in raw) if (k !== 'settings') S[k] = raw[k];
-      Object.assign(S.settings, raw.settings || {});
+  /* ---------- storage ----------
+   * Every GitHub Pages project on the same account shares one localStorage, so each save also writes a mirror copy;
+   * if the main copy disappears the mirror is used at start-up. Data that can't be read is kept under CORRUPT, never lost. */
+  var MIRROR = KEY + '.mirror', CORRUPT = 'mw.corrupt';
+  var isObj = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  function isKey(k) { return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && dateKey(parseKey(k)) === k; }
+  var CUSTOM_LIST = { exercises: null, workouts: 'exercises', plans: 'days' };
+  /* null when `o` can be used as the saved state (what is in storage, or a backup file), else what is wrong with it */
+  function checkState(o) {
+    if (!isObj(o)) return 'it is not a backup file';
+    if (!Array.isArray(o.history)) return 'it has no workout history';
+    if (o.history.some(function (h) { return !isObj(h) || !isKey(h.date); })) return 'a workout in it has no valid date';
+    if (o.start != null && !isKey(o.start)) return 'its plan start date is not valid';
+    if (o.settings != null && !isObj(o.settings)) return 'its settings are not valid';
+    var bad = ['pain', 'counts', 'dose', 'disabled'].filter(function (k) { return o[k] != null && !isObj(o[k]); })[0];
+    if (bad) return 'its ' + bad + ' data is not valid';
+    if ((o.v || 1) >= 3 && o.custom != null) {
+      if (!isObj(o.custom)) return 'its own exercises, workouts and plans are not valid';
+      for (var k in CUSTOM_LIST) {
+        var l = o.custom[k], f = CUSTOM_LIST[k];
+        if (l == null) continue;
+        if (!Array.isArray(l) || l.some(function (x) { return !isObj(x) || typeof x.id !== 'string' || (f && !Array.isArray(x[f])); })) return 'its own ' + k + ' are not valid';
+      }
     }
-    if (!S.start) S.start = dateKey();
-    migrate(S);
-    S.custom = S.custom || {};
-    ['exercises', 'workouts', 'plans'].forEach(function (k) { if (!Array.isArray(S.custom[k])) S.custom[k] = []; });
-    if (root.Catalog) root.Catalog.setCustom(S.custom);
+    return null;
+  }
+  function readKey(key) {
+    var t = null;
+    try { t = localStorage.getItem(key); } catch (e) {}
+    if (t == null) return { text: null, ok: false };
+    try { var o = JSON.parse(t); return { text: t, obj: o, ok: !checkState(o) }; } catch (e) { return { text: t, ok: false }; }
+  }
+  function stash(text) { try { localStorage.setItem(CORRUPT, JSON.stringify({ at: new Date().toISOString(), data: text })); } catch (e) {} }
+  function build(raw) {
+    var s = clone(DEFAULTS);
+    if (raw) {
+      for (var k in raw) if (k !== 'settings') s[k] = raw[k];
+      Object.assign(s.settings, raw.settings || {});
+    }
+    if (!isKey(s.start)) s.start = dateKey();
+    migrate(s);
+    if (!isObj(s.custom)) s.custom = {};
+    ['exercises', 'workouts', 'plans'].forEach(function (k) { if (!Array.isArray(s.custom[k])) s.custom[k] = []; });
+    ['pain', 'counts', 'dose', 'disabled'].forEach(function (k) { if (!isObj(s[k])) s[k] = {}; });
+    if (!Array.isArray(s.history)) s.history = [];
+    return s;
+  }
+  /* opts.boot: app start-up, the only time the mirror may stand in for a missing main copy. Any other load with no
+   * main copy means the app erased it on purpose (Settings > Start over), so the mirror goes too. */
+  function load(opts) {
+    var boot = opts && opts.boot, src = readKey(KEY);
+    if (src.text == null) {
+      if (boot) { var m = readKey(MIRROR); if (m.ok) src = m; }
+      else try { localStorage.removeItem(MIRROR); } catch (e) {}
+    }
+    if (src.text != null && !src.ok) { stash(src.text); var m2 = readKey(MIRROR); src = m2.ok ? m2 : { text: null, ok: false }; }
+    try { S = build(src.ok ? src.obj : null); } catch (e) { if (src.text) stash(src.text); S = build(null); }
+    if (root.Catalog) {
+      try { root.Catalog.setCustom(S.custom); }
+      catch (e) { stash(JSON.stringify(S.custom)); S.custom = { exercises: [], workouts: [], plans: [] }; root.Catalog.setCustom(S.custom); }
+    }
     return S;
+  }
+  /* replace the whole state with a backup; null when done, else why not (the current state is then kept) */
+  function restore(o) {
+    var err = checkState(o); if (err) return err;
+    var prev = S;
+    try { S = build(clone(o)); if (root.Catalog) root.Catalog.setCustom(S.custom); }
+    catch (e) { S = prev; if (root.Catalog) root.Catalog.setCustom(S.custom); return 'it could not be read'; }
+    if (!save()) { S = prev; if (root.Catalog) root.Catalog.setCustom(S.custom); return 'this phone\'s storage is full or blocked'; }
+    return null;
+  }
+  /* ask Chrome not to evict our data when the phone runs low on space (once; the answer is remembered by the browser) */
+  function askPersist() {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function (p) { if (!p) return navigator.storage.persist(); }).catch(function () {}); } catch (e) {}
   }
   /* v1 -> v2: exercise ids became snake_case, the six "levels" became days of a plan, and the in-app plan editor,
    * custom exercises and per-day swaps were dropped (content now lives in data/*.json). */
@@ -53,10 +113,9 @@
   /* v2 -> v3: the user's own exercises, workouts and plans (Workout Studio) get their own place in the state. */
   function migrate(s) {
     var v = s.v || 1;
-    if (v >= VERSION) return s;
     if (v < 2) migrateV1(s);
-    s.custom = { exercises: [], workouts: [], plans: [] };
-    s.v = VERSION;
+    if (v < 3 && !isObj(s.custom)) s.custom = { exercises: [], workouts: [], plans: [] };
+    if (v < VERSION) s.v = VERSION;
     return s;
   }
   function migrateV1(s) {
@@ -68,7 +127,18 @@
     s.reviewed = s.reviewed || ''; s.planId = s.planId || null;
   }
   var saveFailed = false;
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; } catch (e) { saveFailed = true; } }
+  /* true when saved; on failure listeners of the window event "mw:savefail" are told (the app shows an error) */
+  function save() {
+    try {
+      var t = JSON.stringify(S);
+      localStorage.setItem(KEY, t); saveFailed = false;
+      try { localStorage.setItem(MIRROR, t); } catch (e) {}
+    } catch (e) {
+      saveFailed = true;
+      try { root.dispatchEvent(new CustomEvent('mw:savefail')); } catch (x) {}
+    }
+    return !saveFailed;
+  }
 
   /* ---------- content (exercise library, workouts, plans) ---------- */
   function lib() { return root.Catalog.exercises; }
@@ -102,7 +172,7 @@
     if (d.type === 'hold') return 'Hold for ' + d.secs + ' seconds' + times + sd;
     return d.secs + ' seconds' + times + sd;
   }
-  function period(ex) { return Math.max(1, (ex.tempoSeconds || 4) * (S.settings.pace || 1)); }
+  function period(ex, entry) { return Math.max(1, ((entry && entry.tempoSeconds) || ex.tempoSeconds || 4) * (S.settings.pace || 1)); }
 
   /* ---------- which day of the plan is it? ----------
    * Day 1 is the start date; the plan then advances one day per calendar day. Past the last day it starts again. */
@@ -110,13 +180,29 @@
     var p = plan(), n = p.days.length, idx = Math.max(0, daysBetween(S.start, key));
     return { plan: p, idx: idx, day: p.days[idx % n], total: n, looped: idx >= n };
   }
+  function weekOf() { return Math.floor(planPosition(dateKey()).idx / WEEK); }
   function shiftPlan(days) {                         // +7 = repeat the last week; never before day 1
     S.start = addDays(S.start, days);
     if (daysBetween(S.start, dateKey()) < 0) S.start = dateKey();
-    S.reviewed = dateKey(); save();
+    S.reviewed = dateKey(); S.lastReviewedWeek = weekOf(); return save();
   }
-  function setPlanDay(n) { S.start = addDays(dateKey(), -(Math.max(1, n) - 1)); save(); }
-  function setPlan(id) { S.planId = id; S.start = dateKey(); S.reviewed = ''; save(); }
+  function setPlanDay(n) { S.start = addDays(dateKey(), -(Math.max(1, n) - 1)); S.lastReviewedWeek = weekOf(); return save(); }
+  function setPlan(id) { S.planId = id; S.start = dateKey(); S.reviewed = ''; S.lastReviewedWeek = 0; S.catchUpSeen = ''; return save(); }
+  /* Missed plan days: the plan follows the calendar, so after 2+ missed workout days (rest days don't count) offer to
+   * move the start date so today becomes the day after the last workout. null when there is nothing to offer. */
+  function catchUp() {
+    var today = dateKey(), last = null;
+    if (S.history.some(function (h) { return h.date === today; })) return null;
+    S.history.forEach(function (h) { if (h.date < today && (!last || h.date > last)) last = h.date; });
+    var from = last && addDays(last, 1) > S.start ? addDays(last, 1) : S.start, shift = daysBetween(from, today), missed = 0;
+    if (shift < 2) return null;
+    for (var i = 0, k = from; i < Math.min(shift, 400); i++, k = addDays(k, 1)) if (!planPosition(k).day.rest) missed++;
+    if (missed < 2) return null;
+    var tag = last || 'start:' + S.start;           // stays the same until the next workout, so "Not now" sticks
+    return { missed: missed, shift: shift, tag: tag, seen: S.catchUpSeen === tag };
+  }
+  function applyCatchUp() { var c = catchUp(); if (!c) return true; S.catchUpSeen = c.tag; return shiftPlan(c.shift); }
+  function dismissCatchUp() { var c = catchUp(); if (c) S.catchUpSeen = c.tag; return save(); }
 
   /* one workout as a block of the session; exercises the user switched off are skipped (unless ignoreDisabled) */
   function blockOf(w, wi, ignoreDisabled) {
@@ -193,8 +279,34 @@
 
   /* ---------- turn a session into the ordered list of steps the player runs ---------- */
   /* There is no instruction step: every exercise starts straight from a short transition
-     ("Next: X, starting in 3-2-1"). Instructions are optional and live in a bottom sheet. */
-  var DEFAULT_REST = 8, MIN_REST = 3, WORKOUT_REST = 10, SWITCH_REST = 6, START_LEAD = 6;
+     ("Next: X. Right side first. <note>. <tip>. 3-2-1"). The transition is long enough for what is said in it, and
+     POSTURE_EXTRA longer when you have to get down to the floor or back up. Instructions live in a bottom sheet. */
+  var DEFAULT_REST = 8, MIN_REST = 3, WORKOUT_REST = 10, SWITCH_REST = 6, START_LEAD = 6, POSTURE_EXTRA = 5, MAX_TALK_REST = 25, COUNTDOWN = 3.5;
+  var FLOOR_RE = /hands and knees|\blie\b|\blying\b|\bkneel|\bplank\b|forearms?\b|face down|on your back|on your side|on the floor|^sit with your knees/i;
+  /* 'floor' or 'up' (standing / on a chair). An exercise may say so itself (`posture`); otherwise its first step tells. */
+  function posture(ex) {
+    if (ex.posture) return /floor|supine|prone|kneel|quadruped|lying|side/i.test(ex.posture) ? 'floor' : 'up';
+    var first = String((ex.instructions && ex.instructions.steps && ex.instructions.steps[0]) || ex.description || '');
+    if (/^\s*(stand|sit or stand|stand or sit|sit tall)/i.test(first)) return 'up';
+    return FLOOR_RE.test(first) ? 'floor' : 'up';
+  }
+  function tipDue(ex) {
+    var d = S.settings.detail, c = ex.instructions && ex.instructions.cue;
+    return !!c && (d === 'full' || (d === 'auto' && (S.counts[ex.id] || 0) < 3));
+  }
+  function sideFirst(ex, side) { return side ? side.charAt(0).toUpperCase() + side.slice(1) + (root.Catalog.leftRight(ex) ? ' side' : '') + ' first.' : ''; }
+  /* what the player says in the transition before an exercise: [{ text, keep }]; `keep` lines are not cut off by the countdown */
+  function transitionTalk(inst, why, shortRest) {
+    var ex = inst.ex, d = dose(ex, inst.entry), out = [];
+    if (why === 'start') out.push({ text: 'Let us begin. Stop if you feel sharp pain.', keep: true }, { text: 'First up: ' + ex.name + '.', keep: true });
+    else out.push({ text: (shortRest ? 'Next: ' : 'Rest. Next up: ') + ex.name + '.', keep: true });
+    if (d.sides) out.push({ text: sideFirst(ex, d.sides[0]), keep: true });
+    if (inst.entry && inst.entry.note) out.push({ text: String(inst.entry.note), keep: true });
+    if (tipDue(ex)) out.push({ text: ex.instructions.cue, keep: false });
+    return out;
+  }
+  function talkSecs(talk) { var r = S.settings.rate || 1; return talk.reduce(function (a, l) { return a + 0.5 + l.text.length / 14 / r; }, 0); }
+  function fitTalk(base, talk) { return Math.max(base, Math.min(MAX_TALK_REST, Math.ceil(talkSecs(talk) + COUNTDOWN))); }
   function restAfter(inst) {                         // rest taken after a set of this entry
     var w = inst.block.workout, en = inst.entry, s;
     if (en.restSeconds != null) s = en.restSeconds;
@@ -208,15 +320,17 @@
       for (var r = 1; r <= b.rounds; r++) b.items.forEach(function (it) { insts.push({ block: b, ex: getEx(it.id), entry: it.entry, round: r, rounds: b.rounds }); });
     });
     insts.forEach(function (inst, i) {
-      var ex = inst.ex, d = dose(ex, inst.entry), prev = insts[i - 1];
-      if (prev) steps.push({ kind: 'rest', why: 'between', secs: prev.block !== inst.block ? WORKOUT_REST : restAfter(prev), exi: i });
-      else steps.push({ kind: 'rest', why: 'start', secs: START_LEAD, exi: i });
+      var ex = inst.ex, d = dose(ex, inst.entry), prev = insts[i - 1], first = d.sides ? d.sides[0] : null, per = period(ex, inst.entry);
+      var move = prev ? (posture(prev.ex) !== posture(ex) ? posture(ex) : null) : (posture(ex) === 'floor' ? 'floor' : null);
+      var base = (prev ? (prev.block !== inst.block ? WORKOUT_REST : restAfter(prev)) : START_LEAD) + (move ? POSTURE_EXTRA : 0);
+      var talk = transitionTalk(inst, prev ? 'between' : 'start', base <= 6);
+      steps.push({ kind: 'rest', why: prev ? 'between' : 'start', secs: fitTalk(base, talk), exi: i, talk: talk, move: move, first: first });
       (d.sides || [null]).forEach(function (sd, si) {
         if (si > 0) steps.push({ kind: 'rest', why: 'switch', secs: SWITCH_REST, exi: i, sideIdx: si, side: sd });
         for (var s = 1; s <= d.sets; s++) {
           if (s > 1) steps.push({ kind: 'rest', why: 'breathe', secs: restAfter(inst), exi: i, sideIdx: si, side: sd });
           var st = { kind: 'work', mode: d.type, side: sd, sideIdx: si, set: s, sets: d.sets, exi: i };
-          if (d.type === 'reps') st.n = d.reps; else st.secs = d.secs;
+          if (d.type === 'reps') { st.n = d.reps; st.per = per; } else st.secs = d.secs;
           steps.push(st);
         }
       });
@@ -228,7 +342,7 @@
     built.steps.forEach(function (st) {
       var ex = built.insts[st.exi].ex;
       if (st.kind === 'rest') tot += st.secs;
-      else if (st.mode === 'reps') tot += st.n * period(ex);
+      else if (st.mode === 'reps') tot += st.n * (st.per || period(ex));
       else tot += st.secs;
     });
     return tot;
@@ -236,12 +350,26 @@
 
   /* ---------- progress ---------- */
   function sessions() { return S.history.filter(function (h) { return h.completed; }); }
+  /* every day with any workout, finished or ended early (minutes, heatmap and week view count both) */
+  function activeDays() { var d = {}; S.history.forEach(function (h) { if (h.completed || (h.done && h.done.length)) d[h.date] = (d[h.date] || 0) + 1; }); return d; }
+  /* Days in a row with a finished workout. A rest day of the active plan keeps the streak going (it doesn't add to it),
+     and today doesn't break it before you have worked out. */
   function streak() {
     var days = {}; sessions().forEach(function (h) { days[h.date] = 1; });
     var k = dateKey(), n = 0;
     if (!days[k]) k = addDays(k, -1);
-    while (days[k]) { n++; k = addDays(k, -1); }
+    for (var guard = 0; guard < 3660; guard++, k = addDays(k, -1)) {
+      if (days[k]) n++;
+      else if (!(k >= S.start && planPosition(k).day.rest)) break;
+    }
     return n;
+  }
+  /* back pain per day: the morning log and any "back pain right now" from a workout summary; the worse one counts */
+  function painLog() {
+    var o = {};
+    Object.keys(S.pain).forEach(function (k) { if (typeof S.pain[k] === 'number') o[k] = S.pain[k]; });
+    S.history.forEach(function (h) { if (typeof h.painAfter === 'number' && !(o[h.date] >= h.painAfter)) o[h.date] = h.painAfter; });
+    return o;
   }
   function basePain() {
     if (S.settings.basePain != null) return S.settings.basePain;
@@ -251,19 +379,23 @@
   /* "move on only after a full week where every set was finished with good form, you could have done
       2+ more reps, and back pain was no worse than your baseline". The plan itself advances daily; this only
       suggests repeating the week (or stepping back after a pain flare) at the start of each new week. */
+  /* A summary question left unanswered (null) is "no answer", not a "no": only an explicit "Not quite" / "No" holds
+     you back. Pain counts both the morning log and post-workout pain (painLog). */
   function advice() {
-    var today = dateKey(), from = addDays(today, -WEEK), pos = planPosition(today);
+    var today = dateKey(), from = addDays(today, -(WEEK - 1)), pos = planPosition(today), pain = painLog();
     var wk = sessions().filter(function (h) { return h.date >= from && h.date <= today; });
     var base = basePain(), out = { back: false, repeat: false, text: '', count: wk.length };
-    var weekStart = !pos.looped && pos.idx >= WEEK && pos.idx % WEEK === 0 && S.reviewed !== today;
-    var lastFlare = Object.keys(S.pain).sort().slice(-1).map(function (k) { return { k: k, v: S.pain[k] }; })[0];
-    if (lastFlare && base != null && lastFlare.v >= base + 3 && lastFlare.k >= addDays(today, -2)) {
+    var week = Math.floor(pos.idx / WEEK), lrw = typeof S.lastReviewedWeek === 'number' ? S.lastReviewedWeek : -1;
+    var weekStart = !pos.looped && pos.idx >= WEEK && week > lrw && S.reviewed !== today;
+    var recent = Object.keys(pain).filter(function (k) { return k >= addDays(today, -2) && k <= today; });
+    var flare = base != null && recent.some(function (k) { return pain[k] >= base + 3; });
+    if (flare) {
       out.back = pos.idx >= WEEK && S.reviewed !== today;
       out.text = 'Your back was much sorer than usual recently. If it flared up, go back one week in the plan.';
       return out;
     }
-    var form = wk.every(function (h) { return h.form === true; }), extra = wk.every(function (h) { return h.extra === true; });
-    var painOk = Object.keys(S.pain).filter(function (k) { return k >= from; }).every(function (k) { return base == null || S.pain[k] <= base; });
+    var form = wk.every(function (h) { return h.form !== false; }), extra = wk.every(function (h) { return h.extra !== false; });
+    var painOk = Object.keys(pain).filter(function (k) { return k >= from && k <= today; }).every(function (k) { return base == null || pain[k] <= base; });
     if (wk.length >= 5 && form && extra && painOk) out.text = 'Great week. Every set felt good and you had reps in reserve. Carry on with the plan.';
     else {
       out.repeat = weekStart;
@@ -273,22 +405,36 @@
   }
 
   /* ---------- sound ---------- */
+  /* A chime (triangle + an octave harmonic, fast attack, short decay) carries across a room on a phone speaker far
+     better than a soft sine. The context is suspended while no workout runs so it does not hold Android audio focus. */
   var Sound = {
-    ctx: null,
+    ctx: null, sleepTimer: 0,
     unlock: function () {
+      clearTimeout(this.sleepTimer);
       try {
         if (!this.ctx) this.ctx = new (root.AudioContext || root.webkitAudioContext)();
         if (this.ctx.state === 'suspended') this.ctx.resume();
       } catch (e) {}
     },
+    sleep: function (delayMs) {
+      var self = this; clearTimeout(this.sleepTimer);
+      this.sleepTimer = setTimeout(function () { try { if (self.ctx && self.ctx.state === 'running') self.ctx.suspend(); } catch (e) {} }, delayMs == null ? 1500 : delayMs);
+    },
     beep: function (freq, dur, vol) {
       if (!S.settings.beep || !this.ctx) return;
       try {
-        var c = this.ctx, o = c.createOscillator(), g = c.createGain();
-        o.frequency.value = freq || 660; o.type = 'sine';
-        g.gain.setValueAtTime(vol || 0.12, c.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + (dur || 0.12));
-        o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + (dur || 0.12) + 0.02);
+        var c = this.ctx, t = c.currentTime, d = Math.max(0.08, dur || 0.12), peak = Math.min(0.9, (vol || 0.12) * 3.5);
+        if (c.state === 'suspended') c.resume();
+        var g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        g.connect(c.destination);
+        [[1, 'triangle', 1], [2, 'sine', 0.35]].forEach(function (h) {
+          var o = c.createOscillator(), hg = c.createGain();
+          o.type = h[1]; o.frequency.value = (freq || 660) * h[0]; hg.gain.value = h[2];
+          o.connect(hg); hg.connect(g); o.start(t); o.stop(t + d + 0.03);
+        });
       } catch (e) {}
     },
     buzz: function (p) { if (S.settings.vibrate && navigator.vibrate) try { navigator.vibrate(p || 80); } catch (e) {} }
@@ -299,13 +445,18 @@
    * sentence that is spoken straight after a cancel, and its "network" voices can stall, so:
    *  - prefer an on-device en-IN voice,
    *  - wait a moment after a cancel,
-   *  - if speech has not started after 3 seconds, retry once with the phone's default en-IN voice. */
+   *  - if speech has not started 3 seconds after a sentence reaches the front of our own queue, retry once with the
+   *    phone's default en-IN voice, then give up on that sentence.
+   * Sentences go through our own queue (one utterance handed to the engine at a time), so a timer belonging to a
+   * sentence never runs while an earlier sentence is still being spoken. `keep` sentences (exercise names, notes)
+   * are never cut off by now(): a countdown digit that arrives while one is queued or playing is dropped. */
   var Voice = {
     ok: 'speechSynthesis' in root && 'SpeechSynthesisUtterance' in root,
-    voices: [], token: 0,
+    voices: [], token: 0, q: [], cur: null, onchange: null,
     load: function () {
       if (!this.ok) return;
       try { this.voices = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); }); } catch (e) {}
+      if (this.onchange) try { this.onchange(this.voices); } catch (e) {}
     },
     init: function () {
       if (!this.ok) return;
@@ -314,52 +465,77 @@
     },
     pick: function () {
       if (!this.voices.length) this.load();
-      var vs = this.voices, isIN = function (v) { return /en[-_]IN/i.test(v.lang); }, local = function (v) { return v.localService !== false; };
+      var vs = this.voices, want = S.settings.voiceName, mine = want && vs.filter(function (v) { return v.name === want; })[0];
+      if (mine) return mine;
+      var isIN = function (v) { return /en[-_]IN/i.test(v.lang); }, local = function (v) { return v.localService !== false; };
       return vs.filter(function (v) { return isIN(v) && local(v); })[0] || vs.filter(isIN)[0] ||
         vs.filter(function (v) { return /en[-_]GB/i.test(v.lang) && local(v); })[0] || vs.filter(function (v) { return /^en/i.test(v.lang) && local(v); })[0] || null;
     },
     enabled: function () { return this.ok && S.settings.voice; },
-    busy: function () { try { return this.ok && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; } },
+    busy: function () {
+      if (this.cur || this.q.length) return true;
+      try { return this.ok && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; }
+    },
+    holding: function () { return !!(this.cur && this.cur.keep) || this.q.some(function (it) { return it.keep; }); },
     warm: function () { this.load(); try { speechSynthesis.resume(); } catch (e) {} },
     lastCancel: 0,
-    cancel: function () { this.token++; this.lastCancel = Date.now(); if (this.ok) try { speechSynthesis.cancel(); } catch (e) {} },
-    say: function (text, onstart, delay) {            // queued: resolves when finished
-      var self = this, speed = root.__speed || 1;
-      if (root.__said && self.enabled()) root.__said.push(text);
+    cancel: function () {
+      var all = (this.cur ? [this.cur] : []).concat(this.q);
+      this.token++; this.lastCancel = Date.now(); this.cur = null; this.q = [];
+      all.forEach(function (it) { it.fin(); });
+      if (this.ok) try { speechSynthesis.cancel(); } catch (e) {}
+    },
+    /* queued after whatever is already queued; resolves when spoken (or dropped). opts: { keep, onstart } */
+    say: function (text, opts) {
+      var self = this;
+      if (typeof opts === 'function') opts = { onstart: opts };
+      opts = opts || {};
+      if (root.__said && self.enabled() && text) root.__said.push(text);
       return new Promise(function (res) {
-        if (!self.enabled()) { res(); return; }
-        var since = Date.now() - self.lastCancel;
-        if (since < 150) delay = Math.max(delay || 0, 150 - since);      // Android drops speech right after a cancel
-        var done = false, wd, st, started = false, retried = false, seq = 0;
-        var fin = function () { if (done) return; done = true; clearTimeout(wd); clearTimeout(st); res(); };
-        var est = Math.max(900, text.length * 75 / (S.settings.rate || 1)) + 1200;
-        wd = setTimeout(fin, (est * 2.2) / speed + (delay || 0));
-        if (speed > 1) { if (onstart) onstart(); setTimeout(fin, 200 / speed); return; }   // test mode
-        function attempt(useVoice) {
-          if (done) return;
-          try {
-            var u = new SpeechSynthesisUtterance(text), v = useVoice ? self.pick() : null, mine = ++seq;
-            if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
-            u.rate = S.settings.rate || 1; u.pitch = 1;
-            u.onstart = function () { if (mine !== seq) return; started = true; clearTimeout(st); if (onstart) onstart(); };
-            u.onend = function () { if (mine === seq) fin(); };
-            u.onerror = function () { if (mine === seq) fin(); };
-            try { speechSynthesis.resume(); } catch (e) {}
-            speechSynthesis.speak(u);
-            clearTimeout(st);
-            st = setTimeout(function () {                      // never started: try again once, default voice
-              if (started || done || retried) return;
-              retried = true; try { speechSynthesis.cancel(); } catch (e) {}
-              setTimeout(function () { attempt(false); }, 120);
-            }, 3000);
-          } catch (e) { fin(); }
-        }
-        if (delay) setTimeout(function () { attempt(true); }, delay); else attempt(true);
+        if (!self.enabled() || !text) { res(); return; }
+        var it = { text: String(text), keep: !!opts.keep, onstart: opts.onstart, started: false, done: false, timers: [] };
+        it.fin = function () { if (it.done) return; it.done = true; it.timers.forEach(clearTimeout); res(); };
+        self.q.push(it);
+        self.pump();
       });
     },
-    now: function (text) {                         // interrupts whatever is playing
-      var wasBusy = this.busy(); this.cancel();
-      return this.say(text, null, wasBusy ? 120 : 0);
+    pump: function () {
+      var self = this;
+      if (self.cur || !self.q.length) return;
+      var it = self.cur = self.q.shift(), speed = root.__speed || 1, seq = 0;
+      var next = function () { it.fin(); if (self.cur === it) { self.cur = null; self.pump(); } };
+      if (speed > 1) { it.started = true; if (it.onstart) it.onstart(); it.timers.push(setTimeout(next, 200 / speed)); return; }   // test mode
+      var est = Math.max(900, it.text.length * 75 / (S.settings.rate || 1)) + 1200;
+      function attempt(useVoice, isRetry) {
+        if (it.done) return;
+        try {
+          var u = new SpeechSynthesisUtterance(it.text), v = useVoice ? self.pick() : null, mine = ++seq;
+          if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
+          u.rate = S.settings.rate || 1; u.pitch = 1;
+          u.onstart = function () {
+            if (mine !== seq || it.done) return;
+            it.started = true; if (it.onstart) it.onstart();
+            it.timers.push(setTimeout(next, est * 2.2));      // started but never ended: move on
+          };
+          u.onend = u.onerror = function () { if (mine === seq) next(); };
+          try { speechSynthesis.resume(); } catch (e) {}
+          speechSynthesis.speak(u);
+          it.timers.push(setTimeout(function () {             // reached the front 3 s ago and never started
+            if (it.started || it.done || mine !== seq) return;
+            seq++; self.lastCancel = Date.now();
+            try { speechSynthesis.cancel(); } catch (e) {}
+            if (isRetry) next(); else it.timers.push(setTimeout(function () { attempt(false, true); }, 150));
+          }, 3000));
+        } catch (e) { next(); }
+      }
+      var wait = Math.max(0, 150 - (Date.now() - self.lastCancel));   // Android drops speech right after a cancel
+      if (wait) it.timers.push(setTimeout(function () { attempt(true); }, wait)); else attempt(true);
+    },
+    /* interrupts whatever is playing, except a `keep` sentence: then this one is dropped (a skipped countdown digit) */
+    now: function (text, opts) {
+      if (this.holding()) return Promise.resolve(false);
+      this.cancel();
+      return this.say(text, opts);
     },
     seq: function (list, from, onIdx) {          // speak sentences one by one; false if interrupted
       var tok = this.token, self = this;
@@ -375,9 +551,18 @@
   };
 
   var WakeLock = {
-    lock: null,
-    async on() { try { if (navigator.wakeLock) this.lock = await navigator.wakeLock.request('screen'); } catch (e) {} },
-    off() { try { if (this.lock) this.lock.release(); } catch (e) {} this.lock = null; }
+    lock: null, want: false,
+    async on() {
+      this.want = true;
+      if (this.lock && !this.lock.released) return;            // still held: never stack a second sentinel
+      this.off(); this.want = true;
+      try {
+        if (!navigator.wakeLock || document.hidden) return;
+        var l = await navigator.wakeLock.request('screen');
+        if (this.want && !this.lock) this.lock = l; else l.release();   // off() (or another on()) ran while we waited
+      } catch (e) {}
+    },
+    off() { this.want = false; try { if (this.lock) this.lock.release(); } catch (e) {} this.lock = null; }
   };
 
   root.Core = {
@@ -388,6 +573,9 @@
     buildPlan: buildPlan, sessionFor: sessionFor, buildSteps: buildSteps, estimate: estimate, estimateMinutes: estimateMinutes,
     saveCustom: saveCustom, deleteCustom: deleteCustom, isCustom: isCustom, makeId: makeId, workoutsUsing: workoutsUsing, plansUsing: plansUsing,
     sessions: sessions, streak: streak, basePain: basePain, advice: advice,
-    Sound: Sound, Voice: Voice, WakeLock: WakeLock, saveFailed: function () { return saveFailed; }
+    activeDays: activeDays, painLog: painLog, catchUp: catchUp, applyCatchUp: applyCatchUp, dismissCatchUp: dismissCatchUp,
+    checkState: checkState, restore: restore, askPersist: askPersist, isEdited: function (id) { return !!(S.dose[id] && S.dose[id].n != null); },
+    Sound: Sound, Voice: Voice, WakeLock: WakeLock, saveFailed: function () { return saveFailed; },
+    posture: posture, tipDue: tipDue, sideFirst: sideFirst
   };
 })(window);

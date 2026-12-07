@@ -2,7 +2,7 @@
 :root {
   --skin: #efbf9d; --skin-f: #d9a280; --hair: #3a2a22; --tee: #4a5a7e; --tee-f: #374463; --shorts: #1f2a44; --shorts-f: #161f35;
   --shoe: #f8fafc; --shoe-f: #d3dbe4; --sole: #14b8a6; --eye: #2b2220;
-  --mus: #84cc16; --mus2: #a3e635;
+  --mus: #5a8a10; --mus2: #84cc16;   /* --mus is >= 3:1 on --stage-hi / --stage-bg / --floor (trail, arrow, labels) */
   --stage-bg: #eaf3f2; --stage-hi: #f8fcfc; --floor: #d3e3e1; --floor-edge: #b5cbc8; --shadow: rgba(20, 50, 60, .20);
   --furn: #b8946a; --furn2: #8f6f47; --furn-hi: rgba(255,255,255,.32); --wall: #dbe4ee; --wall-edge: #a3b4c8; --mat: #8fa0f2; --label: #51666f;
   --bag: #ef4444; --bag2: #b91c1c; --plate: #2b3445; --plate2: #8da0b5;

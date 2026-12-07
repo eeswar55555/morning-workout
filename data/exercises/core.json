@@ -576,14 +576,16 @@
       "bodyRegion": "upper_body",
       "equipment": ["doorway"],
       "tags": ["cooldown", "posture", "low_impact"],
+      "sides": ["right", "left"],
       "instructions": {
         "steps": [
-          "Stand in a doorway. Rest your forearm on the door frame, elbow at shoulder height.",
+          "Stand in a doorway. Rest one forearm on the door frame, elbow at shoulder height.",
           "Step one foot forward and gently lean through the doorway.",
           "You should feel a mild stretch across your chest. Keep your ribs down.",
-          "Hold and breathe. It should never hurt."
+          "Hold and breathe, then switch arms."
         ],
         "breathing": "Breathe slowly and deeply while you hold.",
+        "cue": "Gentle chest stretch, ribs down, no pinching.",
         "commonMistake": "Do not push into pain or arch your back.",
         "easier": "Lean in only a little."
       }
@@ -1364,6 +1366,33 @@
         "easier": "Step side to side instead of hopping."
       },
       "tempoSeconds": 1.5
+    },
+    {
+      "id": "good_morning_hinge",
+      "name": "Good-morning hip hinge",
+      "description": "Stand tall with fingertips behind your ears and push your hips back with a flat spine.",
+      "type": "reps",
+      "primaryMuscles": ["hamstrings", "glutes", "lower_back"],
+      "secondaryMuscles": ["back", "core"],
+      "difficulty": "beginner",
+      "category": "strength",
+      "bodyRegion": "lower_body",
+      "tags": ["posterior_chain", "posture", "desk_worker", "back_friendly", "low_impact"],
+      "tempoSeconds": 4,
+      "instructions": {
+        "steps": [
+          "Stand with your feet hip-width apart and knees slightly soft.",
+          "Rest your fingertips lightly behind your ears with your elbows wide.",
+          "Push your hips straight back, keeping your spine long and flat.",
+          "Pause at a gentle hamstring stretch, then squeeze your glutes to stand tall."
+        ],
+        "breathing": "Breathe in as you hinge back, and out as you stand tall.",
+        "breathCues": ["Breathe in, push your hips back", "Breathe out, stand tall"],
+        "cue": "Soft knees, push hips back, keep your back flat.",
+        "commonMistake": "Do not round your lower back or pull on your neck. Stop if back pain increases.",
+        "easier": "Cross your arms over your chest and hinge only a small way.",
+        "harder": "Pause for two seconds at the bottom of each rep."
+      }
     }
   ]
 }

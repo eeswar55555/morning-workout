@@ -600,6 +600,81 @@
         "commonMistake": "Do not push with your legs or squeeze your buttocks hard.",
         "easier": "Make the movement smaller."
       }
+    },
+    {
+      "id": "supine_chin_tuck",
+      "name": "Lying chin tuck",
+      "description": "Lying on your back, gently draw the chin inward to wake up the deep front-of-neck stabilisers.",
+      "type": "hold",
+      "primaryMuscles": ["neck"],
+      "secondaryMuscles": ["core"],
+      "difficulty": "beginner",
+      "category": "posture",
+      "bodyRegion": "neck",
+      "tags": ["neck", "posture", "desk_worker", "back_friendly", "low_impact"],
+      "instructions": {
+        "steps": [
+          "Lie on your back with your knees bent and the back of your head resting on the mat.",
+          "Gently nod and glide your chin straight inward, lengthening the back of your neck.",
+          "Keep the back of your head touching the mat; do not lift your head.",
+          "Hold with light effort while breathing normally, then relax."
+        ],
+        "breathing": "Breathe steadily through your nose. Keep your jaw and shoulders soft.",
+        "cue": "Gentle nod, back of the neck long, head stays on the mat.",
+        "commonMistake": "Do not lift your head off the mat or clench your jaw. Stop if you feel pain or dizziness.",
+        "easier": "Place a thin folded towel under your head and use barely-there effort."
+      }
+    },
+    {
+      "id": "levator_scapulae_stretch",
+      "name": "Diagonal neck stretch",
+      "description": "Turn the head halfway and look toward your armpit to release the back-and-side neck muscles.",
+      "type": "hold",
+      "primaryMuscles": ["neck"],
+      "secondaryMuscles": ["shoulders", "back"],
+      "difficulty": "beginner",
+      "category": "stretching",
+      "bodyRegion": "neck",
+      "sides": ["right", "left"],
+      "tags": ["neck", "stretch", "posture", "desk_worker", "low_impact"],
+      "instructions": {
+        "steps": [
+          "Sit or stand tall and let both shoulders drop low and relaxed.",
+          "Turn your head halfway to one side, then gently nod your nose down toward that armpit.",
+          "Keep the opposite shoulder heavy until you feel a mild stretch along the back of your neck.",
+          "Hold and breathe slowly, then lift your head to neutral and switch sides."
+        ],
+        "breathing": "Breathe slowly into the tight side of your neck.",
+        "cue": "Turn halfway, look toward your armpit, opposite shoulder heavy.",
+        "commonMistake": "Do not pull hard on your head or shrug your shoulders. Stop if you feel pain or arm tingling.",
+        "easier": "Keep both hands down and nod only a little."
+      }
+    },
+    {
+      "id": "neck_isometric_hold",
+      "name": "Hand-resisted neck hold",
+      "description": "Press the side of your head gently into your palm without moving, to build steady neck endurance.",
+      "type": "hold",
+      "primaryMuscles": ["neck"],
+      "secondaryMuscles": ["shoulders", "back"],
+      "difficulty": "beginner",
+      "category": "strength",
+      "bodyRegion": "neck",
+      "sides": ["right", "left"],
+      "tags": ["neck", "posture", "isometric", "desk_worker", "low_impact"],
+      "instructions": {
+        "steps": [
+          "Sit or stand tall with your chin gently tucked and shoulders relaxed.",
+          "Place your palm against the side of your head, just above your ear.",
+          "Press your head gently into your hand at light effort, keeping your head completely still.",
+          "Hold while breathing steadily, then relax and switch sides."
+        ],
+        "breathing": "Breathe normally. Never hold your breath while pressing.",
+        "cue": "Light effort only, chin level, head stays completely still.",
+        "commonMistake": "Do not push hard, clench your jaw or let your head tilt. Stop if it causes pain or dizziness.",
+        "easier": "Use fingertip-light pressure and hold for fewer seconds.",
+        "harder": "Finish with one gentle hold pressing your forehead lightly into your palms."
+      }
     }
   ]
 }

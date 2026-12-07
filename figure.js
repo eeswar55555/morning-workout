@@ -7,8 +7,11 @@
  *   hip : [x, y]            hip position (ground is y = 140)
  *   t   : angle | [lo, hi]  hip -> shoulder direction (two numbers = curved spine)
  *   h   : angle             neck direction (default = along the torso)
+ *   hf  : angle             which way the face points, same scale as h (default = along the neck; 180 = eyes level)
+ *   hl  : 0..1              neck length factor (default 1; < 1 = head tipped towards / away from the viewer)
  *   aN, aF : near / far arm   -> [upperArm, foreArm] angles   OR  {to:[x,y], b:+1|-1}  (hand target)
  *   lN, lF : near / far leg   -> [thigh, shin] angles         OR  {to:[x,y], b:+1|-1}  (ankle target)
+ *            angle form may add length factors [a1, a2, s1, s2] for a bone pointing towards / away from the viewer
  *   fN, fF : foot angle (default 90 = flat on the floor, 40 = on tiptoe)
  *   b = which way the elbow / knee bends (+1 = forward for a leg pointing down, -1 = backward)
  */
@@ -22,7 +25,6 @@
   var mv = function (p, a, l) { var d = dir(a); return [p[0] + d[0] * l, p[1] + d[1] * l]; };
   var ang = function (p, q) { return Math.atan2(q[0] - p[0], q[1] - p[1]) * 180 / Math.PI; };
   var lerp = function (a, b, u) { return a + (b - a) * u; };
-  var NS = 'http://www.w3.org/2000/svg';
 
   /* two-bone inverse kinematics: returns [joint, end] */
   function ik(S, T, l1, l2, bend) {
@@ -41,8 +43,8 @@
 
   function limb(root, spec, l1, l2) {
     if (Array.isArray(spec)) {
-      var j = mv(root, spec[0], l1);
-      return [j, mv(j, spec[1], l2)];
+      var j = mv(root, spec[0], l1 * (spec[2] != null ? spec[2] : 1));
+      return [j, mv(j, spec[1], l2 * (spec[3] != null ? spec[3] : 1))];
     }
     return ik(root, spec.to, l1, l2, spec.b);
   }
@@ -55,12 +57,12 @@
     var hip = p.hip;
     var mid = mv(hip, tt[0], LEN.lo);
     var sh = mv(mid, tt[1], LEN.hi);
-    var head = mv(sh, p.h != null ? p.h : tt[1], LEN.hd);
+    var head = mv(sh, p.h != null ? p.h : tt[1], LEN.hd * (p.hl != null ? p.hl : 1));
     var aN = limb(sh, p.aN, LEN.ua, LEN.fa), aF = limb(sh, p.aF || p.aN, LEN.ua, LEN.fa);
     var lN = limb(hip, p.lN, LEN.th, LEN.sh), lF = limb(hip, p.lF || p.lN, LEN.th, LEN.sh);
     var fN = p.fN != null ? p.fN : 90, fF = p.fF != null ? p.fF : 90;
     return {
-      hip: hip, mid: mid, sh: sh, head: head,
+      hip: hip, mid: mid, sh: sh, head: head, hf: p.hf != null ? p.hf : null,
       elN: aN[0], haN: aN[1], elF: aF[0], haF: aF[1],
       knN: lN[0], anN: lN[1], knF: lF[0], anF: lF[1],
       toN: mv(lN[1], fN, LEN.ft), toF: mv(lF[1], fF, LEN.ft)
@@ -94,18 +96,22 @@
   }
 
   function mixLimb(a, b, u) {
-    if (Array.isArray(a)) return [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+    var s = function (l, i) { return l[i] != null ? l[i] : 1; };
+    if (Array.isArray(a)) return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(s(a, 2), s(b, 2), u), lerp(s(a, 3), s(b, 3), u)];
     return { to: [lerp(a.to[0], b.to[0], u), lerp(a.to[1], b.to[1], u)], b: a.b };
   }
   function mixPose(A, B, u) {
     var ta = tArr(A.t), tb = tArr(B.t);
+    var ha = A.h != null ? A.h : ta[1], hb = B.h != null ? B.h : tb[1];
     var r = {
       hip: [lerp(A.hip[0], B.hip[0], u), lerp(A.hip[1], B.hip[1], u)],
       t: [lerp(ta[0], tb[0], u), lerp(ta[1], tb[1], u)],
-      h: lerp(A.h != null ? A.h : ta[1], B.h != null ? B.h : tb[1], u),
+      h: lerp(ha, hb, u),
+      hl: lerp(A.hl != null ? A.hl : 1, B.hl != null ? B.hl : 1, u),
       fN: lerp(A.fN != null ? A.fN : 90, B.fN != null ? B.fN : 90, u),
       fF: lerp(A.fF != null ? A.fF : 90, B.fF != null ? B.fF : 90, u)
     };
+    if (A.hf != null || B.hf != null) r.hf = lerp(A.hf != null ? A.hf : ha, B.hf != null ? B.hf : hb, u);
     ['aN', 'aF', 'lN', 'lF'].forEach(function (k) {
       var a = A[k] || A[k[0] + 'N'], b = B[k] || B[k[0] + 'N'];
       r[k] = mixLimb(a, b, u);
@@ -160,83 +166,6 @@
     return { hip: [ankle[0] + L * Math.cos(r), ankle[1] - L * Math.sin(r)], t: 90 + theta };
   }
 
-  /* ---------- drawing ---------- */
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  var f1 = function (n) { return Math.round(n * 10) / 10; };
-  var pt = function (p) { return f1(p[0]) + ' ' + f1(p[1]); };
-
-  function create(svg) {
-    svg.setAttribute('viewBox', '0 -16 ' + VW + ' ' + VH);
-    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-    svg.setAttribute('role', 'img');
-    svg.innerHTML = '';
-    var world = el('g', {}, svg);
-    var back = el('g', {}, world);      // floor + furniture
-    var body = el('g', {}, world);
-    var cur = { anim: null, mirror: false };
-
-    var E = {};
-    /* z-legs / z-torso / z-arms let the app tint the working body part (muscle overlay) from CSS */
-    function mk(name, cls, w) { E[name] = el('path', { class: 'limb ' + cls, 'stroke-width': w, fill: 'none' }, body); }
-    mk('legF', 'pants far z-legs', 10); mk('footF', 'shoe far', 7); mk('armF', 'shirt far z-arms', 8);
-    mk('spine', 'shirt z-torso', 14);
-    E.hipDot = el('circle', { r: 7, class: 'fill-pants z-legs' }, body);
-    mk('legN', 'pants z-legs', 10); mk('footN', 'shoe', 7);
-    E.head = el('circle', { r: 9, class: 'fill-skin' }, body);
-    mk('armN', 'shirt z-arms', 8);
-    E.handF = el('circle', { r: 4.2, class: 'fill-skin far-skin' }, body);
-    E.handN = el('circle', { r: 4.2, class: 'fill-skin' }, body);
-    E.bag = el('g', { style: 'display:none' }, body);
-    el('rect', { x: -8, y: 2, width: 16, height: 20, rx: 4, class: 'fill-bag' }, E.bag);
-    el('rect', { x: -5, y: 6, width: 10, height: 6, rx: 2, class: 'fill-bag2' }, E.bag);
-    E.custom = el('g', {}, body);
-
-    function setAnim(anim, mirror) {
-      cur.anim = anim; cur.mirror = !!mirror;
-      world.setAttribute('transform', mirror ? 'translate(' + VW + ',0) scale(-1,1)' : '');
-      back.innerHTML = '';
-      el('rect', { x: -600, y: G + 3.5, width: VW + 1200, height: 200, class: 'floor' }, back);
-      el('line', { x1: -600, y1: G + 3.5, x2: VW + 600, y2: G + 3.5, class: 'floorLine' }, back);
-      ((anim && anim.props) || []).forEach(function (s) {
-        if (s.t === 'rect') el('rect', { x: s.x, y: s.y, width: s.w, height: s.h, rx: s.c === 'mat' ? 2 : 1, class: 'pr-' + s.c }, back);
-        else if (s.t === 'line') el('line', { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, class: 'pr-' + s.c }, back);
-        else if (s.t === 'text') { var t = el('text', { x: s.x, y: s.y, class: 'pr-label', 'text-anchor': 'middle' }, back); t.textContent = s.s; if (mirror) t.setAttribute('transform', 'translate(' + (2 * s.x) + ',0) scale(-1,1)'); }
-      });
-      var custom = anim && anim.custom;
-      E.custom.innerHTML = '';
-      ['legF', 'footF', 'armF', 'spine', 'hipDot', 'legN', 'footN', 'head', 'armN', 'handF', 'handN'].forEach(function (k) { E[k].style.display = custom ? 'none' : ''; });
-      E.bag.style.display = 'none';
-    }
-
-    /* draw: opts = { u: cycle fraction } or { pos: position along poses } */
-    function show(opts) {
-      var anim = cur.anim; if (!anim) return;
-      if (anim.custom) { anim.custom(E.custom, opts.u != null ? opts.u : 0.25, el); return; }
-      var pos = opts.pos != null ? opts.pos : cyclePos(anim, opts.u || 0);
-      var j = solve(poseAt(anim, pos));
-      E.legF.setAttribute('d', 'M' + pt(j.hip) + 'L' + pt(j.knF) + 'L' + pt(j.anF));
-      E.footF.setAttribute('d', 'M' + pt(j.anF) + 'L' + pt(j.toF));
-      E.armF.setAttribute('d', 'M' + pt(j.sh) + 'L' + pt(j.elF) + 'L' + pt(j.haF));
-      E.spine.setAttribute('d', 'M' + pt(j.hip) + 'L' + pt(j.mid) + 'L' + pt(j.sh));
-      E.hipDot.setAttribute('cx', j.hip[0]); E.hipDot.setAttribute('cy', j.hip[1]);
-      E.legN.setAttribute('d', 'M' + pt(j.hip) + 'L' + pt(j.knN) + 'L' + pt(j.anN));
-      E.footN.setAttribute('d', 'M' + pt(j.anN) + 'L' + pt(j.toN));
-      E.head.setAttribute('cx', j.head[0]); E.head.setAttribute('cy', j.head[1]);
-      E.armN.setAttribute('d', 'M' + pt(j.sh) + 'L' + pt(j.elN) + 'L' + pt(j.haN));
-      E.handF.setAttribute('cx', j.haF[0]); E.handF.setAttribute('cy', j.haF[1]);
-      E.handN.setAttribute('cx', j.haN[0]); E.handN.setAttribute('cy', j.haN[1]);
-      if (anim.bag) {
-        E.bag.style.display = '';
-        E.bag.setAttribute('transform', 'translate(' + f1(j.haN[0]) + ',' + f1(j.haN[1]) + ')');
-      }
-    }
-    return { svg: svg, setAnim: setAnim, show: show };
-  }
-
-  root.Figure = { create: create, solve: solve, poseAt: poseAt, cyclePos: cyclePos, prepare: prepare, props: props, line: line, G: G, VW: VW, VH: VH, LEN: LEN };
+  /* Figure.create(svg) (the drawing) is provided by illus.js, which must load after this file. */
+  root.Figure = { solve: solve, poseAt: poseAt, cyclePos: cyclePos, prepare: prepare, props: props, line: line, G: G, VW: VW, VH: VH, LEN: LEN };
 })(window);

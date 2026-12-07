@@ -60,6 +60,7 @@
               viewId = b.getAttribute('data-view');
               entry.anim = Catalog.animForView(ex, viewId);
               entry.fig.setAnim(entry.anim, false);
+              if (freeze != null) entry.fig.show({ u: freeze });   // frozen mode has no animation loop to redraw it
               paintBar();
             };
           });

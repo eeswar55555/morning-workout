@@ -36,13 +36,9 @@ function fmt(v, ind) {
   return JSON.stringify(v);
 }
 
-/* pull the JSON out of an AI answer: the first ```json fence, else the first {...} block, else the whole text */
-function extractJson(text) {
-  const t = String(text).replace(/^﻿/, '');
-  const fence = t.match(/```(?:json)?\s*\n([\s\S]*?)```/i);
-  if (fence) return JSON.parse(fence[1]);
-  const a = t.indexOf('{'), b = t.lastIndexOf('}');
-  return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t);
-}
+/* The content-pack rules (schema checker, reference checks, JSON extraction, AI brief) live in ../catalog.js so the
+ * app on the phone and these scripts share one implementation. */
+const Pack = require(path.join(ROOT, 'catalog.js')).Pack;
+const extractJson = Pack.extractJson;
 
-module.exports = { ROOT, KINDS, loadData, fmt, extractJson };
+module.exports = { ROOT, KINDS, loadData, fmt, extractJson, Pack };

@@ -59,7 +59,7 @@ Optional: `category`, `bodyRegion`, `equipment` (e.g. `["dumbbell"]`), `tags`, `
 }
 ```
 
-An entry uses `repetitions` for `reps` exercises and `durationSeconds` for `time` / `hold` exercises (per side if the exercise has `sides`). `sets` repeats it back to back (default 1). `restSeconds` on an entry or workout is the rest after each set (the player never rests less than 3 s; default 8). `rounds` repeats the whole list (a circuit). Optional: `description`, `difficulty`, `category`, `tags`, `estimatedMinutes`.
+An entry uses `repetitions` for `reps` exercises and `durationSeconds` for `time` / `hold` exercises (per side if the exercise has `sides`). `sets` repeats it back to back (default 1). `restSeconds` on an entry or workout is the rest after each set (the player never rests less than 3 s; default 8). `rounds` repeats the whole list (a circuit). An entry may set `tempoSeconds` (1–20 seconds per rep) for that entry only, overriding the exercise's tempo, e.g. `6` with the note "Lower for three seconds." Optional: `description`, `difficulty`, `category`, `tags`, `estimatedMinutes`.
 The setting *rest between strength exercises* overrides the workout default for workouts with `"category": "strength"`.
 
 **Training plan** — a numbered sequence of days:
@@ -81,7 +81,7 @@ A workout day has `workoutId` (one) **or** `workoutIds` (several, done one after
 
 ## Patterns
 
-- **Progression:** write the harder version as another workout (`strength_week_1`, `strength_week_5`, …) and point later days at it. Nothing else changes. See `plans/morning-12-week.json`.
+- **Progression:** write the harder version as another workout (`strength_week_1`, `strength_week_5`, …) and point later days at it. Nothing else changes. See `plans/morning-12-week.json` (id `morning_12_week`, 84 days: six two-week stages alternating 3 full-body strength days with 3 spine, back and neck refresh days, plus a weekly rest day).
 - **Variation:** alternate workouts across days (A/B/C). **Recovery:** a gentle workout (`recovery_day_01`). **Rest:** `type: "rest"`.
 - **Your own variants:** add a new exercise (`incline_push_up`) instead of adding flags to an existing one.
 
@@ -94,7 +94,9 @@ A workout day has `workoutId` (one) **or** `workoutIds` (several, done one after
    The importer finds the JSON in the reply, checks everything on a temporary copy (schema, references, reps vs seconds, day numbers...), and only then merges it: an item with an existing id **replaces** it in place (how fixes from a review land), new items go to `exercises/ai-additions.json`, `workouts/ai-additions.json` and `plans/ai-additions.json` (created and listed in `index.json` automatically). If anything is wrong nothing is changed and you get a list to paste back to the AI.
 4. Try it in the app, then commit and push. New exercises show a placeholder picture until one is assigned in `../animations.js` (the AI's notes suggest which existing picture looks closest).
 
-Content you create inside the app (Workout Studio) is saved on the phone, not in these files. The AI workflow is for built-in content that ships with the app.
+Content you create inside the app (Workout Studio) is saved on the phone, not in these files. The workflow above is for built-in content that ships with the app.
+
+**On the phone (no computer):** *Studio → AI → Copy AI prompt* copies the same brief as `npm run ai-brief` (plus a table of your own items) to the clipboard. Paste it into any AI chat with your request, copy its reply, then *Studio → AI → Import AI pack* (paste, or pick a `.json` file). The pack is checked with the same code as `npm run validate` (the rules live in `../catalog.js`, which the scripts `require`), you see what will be added or replaced, and it is saved as your own items. Built-in items cannot be replaced from the phone; give a changed copy a new id.
 
 ## Illustrations (optional)
 

@@ -4,33 +4,35 @@
     {
       "id": "warmup_a",
       "name": "Warm-up A",
-      "description": "Cat-cow, arm circles and marching to get the body moving.",
+      "description": "Upright marching, arm circles, chin tucks and gentle cat-cow to settle and warm the spine.",
       "category": "warmup",
       "difficulty": "beginner",
       "restSeconds": 5,
       "exercises": [
-        { "exerciseId": "cat_cow", "repetitions": 8 },
-        { "exerciseId": "arm_circles", "repetitions": 10 },
-        { "exerciseId": "march_in_place", "durationSeconds": 60 }
+        { "exerciseId": "march_in_place", "durationSeconds": 60 },
+        { "exerciseId": "arm_circles", "repetitions": 8 },
+        { "exerciseId": "chin_tuck", "repetitions": 6 },
+        { "exerciseId": "cat_cow", "repetitions": 8, "note": "Focus the movement in your mid-back." }
       ]
     },
     {
       "id": "warmup_b",
       "name": "Warm-up B",
-      "description": "Cat-cow, overhead reaches and marching.",
+      "description": "Upright marching, overhead reaches, hip hinges and gentle cat-cow.",
       "category": "warmup",
       "difficulty": "beginner",
       "restSeconds": 5,
       "exercises": [
-        { "exerciseId": "cat_cow", "repetitions": 8 },
+        { "exerciseId": "march_in_place", "durationSeconds": 60 },
         { "exerciseId": "overhead_reach", "repetitions": 8 },
-        { "exerciseId": "march_in_place", "durationSeconds": 60 }
+        { "exerciseId": "good_morning_hinge", "repetitions": 6 },
+        { "exerciseId": "cat_cow", "repetitions": 8, "note": "Focus the movement in your mid-back." }
       ]
     },
     {
       "id": "strength_1_round_a",
       "name": "Strength circuit A",
-      "description": "Stage 1 · get started. One round of six full-body moves.",
+      "description": "Stage 1 · foundation. One round of six full-body moves.",
       "category": "strength",
       "difficulty": "beginner",
       "rounds": 1,
@@ -47,7 +49,7 @@
     {
       "id": "strength_1_round_b",
       "name": "Strength circuit B",
-      "description": "Stage 1 · get started. One round of six full-body moves.",
+      "description": "Stage 1 · foundation. One round of six full-body moves.",
       "category": "strength",
       "difficulty": "beginner",
       "rounds": 1,
@@ -55,7 +57,7 @@
       "exercises": [
         { "exerciseId": "wall_sit", "durationSeconds": 20, "sets": 2 },
         { "exerciseId": "wall_push_up", "repetitions": 8 },
-        { "exerciseId": "donkey_kick", "repetitions": 8 },
+        { "exerciseId": "good_morning_hinge", "repetitions": 8 },
         { "exerciseId": "backpack_row", "repetitions": 8 },
         { "exerciseId": "split_squat", "repetitions": 6 },
         { "exerciseId": "calf_raise", "repetitions": 10 }
@@ -64,7 +66,7 @@
     {
       "id": "strength_1_round_c",
       "name": "Strength circuit C",
-      "description": "Stage 1 · get started. One round of six full-body moves.",
+      "description": "Stage 1 · foundation. One round of six full-body moves.",
       "category": "strength",
       "difficulty": "beginner",
       "rounds": 1,
@@ -106,7 +108,7 @@
       "exercises": [
         { "exerciseId": "wall_sit", "durationSeconds": 20, "sets": 2 },
         { "exerciseId": "wall_push_up", "repetitions": 8 },
-        { "exerciseId": "donkey_kick", "repetitions": 8 },
+        { "exerciseId": "good_morning_hinge", "repetitions": 8 },
         { "exerciseId": "backpack_row", "repetitions": 8 },
         { "exerciseId": "split_squat", "repetitions": 6 },
         { "exerciseId": "calf_raise", "repetitions": 10 }
@@ -155,9 +157,9 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "wall_sit", "durationSeconds": 20, "sets": 2 },
+        { "exerciseId": "wall_sit", "durationSeconds": 25, "sets": 2 },
         { "exerciseId": "wall_push_up", "repetitions": 10 },
-        { "exerciseId": "donkey_kick", "repetitions": 10 },
+        { "exerciseId": "good_morning_hinge", "repetitions": 10 },
         { "exerciseId": "backpack_row", "repetitions": 10 },
         { "exerciseId": "split_squat", "repetitions": 8 },
         { "exerciseId": "calf_raise", "repetitions": 12 }
@@ -191,7 +193,7 @@
       "exercises": [
         { "exerciseId": "sit_to_stand", "repetitions": 10, "note": "Use a lower seat." },
         { "exerciseId": "incline_push_up", "repetitions": 8, "note": "Use a lower surface, such as a sturdy chair seat." },
-        { "exerciseId": "glute_bridge", "repetitions": 12, "note": "Hold the top position for three seconds." },
+        { "exerciseId": "glute_bridge", "repetitions": 12, "tempoSeconds": 6, "note": "Hold the top position for three seconds." },
         { "exerciseId": "backpack_row", "repetitions": 10 },
         { "exerciseId": "reverse_lunge", "repetitions": 8, "note": "Do it without the wall for support." },
         { "exerciseId": "calf_raise", "repetitions": 12 }
@@ -206,11 +208,11 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "wall_sit", "durationSeconds": 20, "sets": 2 },
-        { "exerciseId": "wall_push_up", "repetitions": 10 },
-        { "exerciseId": "donkey_kick", "repetitions": 10 },
+        { "exerciseId": "wall_sit", "durationSeconds": 25, "sets": 2, "note": "Slide a little lower." },
+        { "exerciseId": "incline_push_up", "repetitions": 8, "note": "Move from the wall to a sturdy table or counter." },
+        { "exerciseId": "good_morning_hinge", "repetitions": 10, "tempoSeconds": 6, "note": "Pause for two seconds at the bottom." },
         { "exerciseId": "backpack_row", "repetitions": 10 },
-        { "exerciseId": "split_squat", "repetitions": 8 },
+        { "exerciseId": "split_squat", "repetitions": 8, "note": "Lower a little deeper without holding on." },
         { "exerciseId": "calf_raise", "repetitions": 12 }
       ]
     },
@@ -223,9 +225,9 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "step_up", "repetitions": 8 },
+        { "exerciseId": "step_up", "repetitions": 8, "note": "Control the step down without dropping." },
         { "exerciseId": "incline_push_up", "repetitions": 8, "note": "Use a lower surface, such as a sturdy chair seat." },
-        { "exerciseId": "donkey_kick", "repetitions": 10 },
+        { "exerciseId": "donkey_kick", "repetitions": 10, "tempoSeconds": 5, "note": "Pause briefly at the top without arching." },
         { "exerciseId": "backpack_row", "repetitions": 10 },
         { "exerciseId": "reverse_lunge", "repetitions": 8, "note": "Do it without the wall for support." },
         { "exerciseId": "calf_raise", "repetitions": 12 }
@@ -240,12 +242,12 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "sit_to_stand", "repetitions": 10, "note": "Use a lower seat." },
-        { "exerciseId": "incline_push_up", "repetitions": 8, "note": "Lower for three seconds." },
-        { "exerciseId": "glute_bridge", "repetitions": 12, "note": "Hold the top position for three seconds." },
-        { "exerciseId": "backpack_row", "repetitions": 10, "note": "Lower the bag for three seconds." },
+        { "exerciseId": "sit_to_stand", "repetitions": 8, "tempoSeconds": 6, "note": "Sit back down over three seconds." },
+        { "exerciseId": "incline_push_up", "repetitions": 8, "tempoSeconds": 6, "note": "Lower for three seconds." },
+        { "exerciseId": "glute_bridge", "repetitions": 10, "tempoSeconds": 6, "note": "Hold the top position for three seconds." },
+        { "exerciseId": "backpack_row", "repetitions": 8, "tempoSeconds": 6, "note": "Lower the bag for three seconds." },
         { "exerciseId": "reverse_lunge", "repetitions": 8, "note": "Do it without the wall for support." },
-        { "exerciseId": "calf_raise", "repetitions": 12, "note": "Lower your heels for three seconds." }
+        { "exerciseId": "calf_raise", "repetitions": 12, "tempoSeconds": 5, "note": "Lower your heels slowly." }
       ]
     },
     {
@@ -257,12 +259,12 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "wall_sit", "durationSeconds": 20, "sets": 2, "note": "Slide a little lower." },
-        { "exerciseId": "wall_push_up", "repetitions": 10 },
-        { "exerciseId": "donkey_kick", "repetitions": 10 },
-        { "exerciseId": "backpack_row", "repetitions": 10, "note": "Lower the bag for three seconds." },
-        { "exerciseId": "split_squat", "repetitions": 8 },
-        { "exerciseId": "calf_raise", "repetitions": 12, "note": "Lower your heels for three seconds." }
+        { "exerciseId": "wall_sit", "durationSeconds": 25, "sets": 2, "note": "Slide a little lower." },
+        { "exerciseId": "incline_push_up", "repetitions": 8, "tempoSeconds": 6, "note": "Lower for three seconds." },
+        { "exerciseId": "good_morning_hinge", "repetitions": 8, "tempoSeconds": 6, "note": "Hinge back over three seconds." },
+        { "exerciseId": "backpack_row", "repetitions": 8, "tempoSeconds": 6, "note": "Lower the bag for three seconds." },
+        { "exerciseId": "split_squat", "repetitions": 8, "tempoSeconds": 5, "note": "Lower straight down with control." },
+        { "exerciseId": "calf_raise", "repetitions": 12, "tempoSeconds": 5, "note": "Lower your heels slowly." }
       ]
     },
     {
@@ -274,12 +276,12 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "step_up", "repetitions": 8 },
-        { "exerciseId": "incline_push_up", "repetitions": 8, "note": "Lower for three seconds." },
-        { "exerciseId": "donkey_kick", "repetitions": 10 },
-        { "exerciseId": "backpack_row", "repetitions": 10, "note": "Lower the bag for three seconds." },
+        { "exerciseId": "step_up", "repetitions": 8, "tempoSeconds": 6, "note": "Step back down over three seconds." },
+        { "exerciseId": "incline_push_up", "repetitions": 8, "tempoSeconds": 6, "note": "Lower for three seconds." },
+        { "exerciseId": "donkey_kick", "repetitions": 10, "tempoSeconds": 5, "note": "Pause briefly at the top." },
+        { "exerciseId": "backpack_row", "repetitions": 8, "tempoSeconds": 6, "note": "Lower the bag for three seconds." },
         { "exerciseId": "reverse_lunge", "repetitions": 8, "note": "Do it without the wall for support." },
-        { "exerciseId": "calf_raise", "repetitions": 12, "note": "Lower your heels for three seconds." }
+        { "exerciseId": "calf_raise", "repetitions": 12, "tempoSeconds": 5, "note": "Lower your heels slowly." }
       ]
     },
     {
@@ -291,12 +293,12 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "sit_to_stand", "repetitions": 10, "note": "Hold your backpack against your chest." },
-        { "exerciseId": "incline_push_up", "repetitions": 8, "note": "Lower for three seconds." },
-        { "exerciseId": "glute_bridge", "repetitions": 12, "note": "Hold the top position for three seconds." },
-        { "exerciseId": "backpack_row", "repetitions": 10, "note": "Put more weight in the bag." },
-        { "exerciseId": "reverse_lunge", "repetitions": 8, "note": "Do it without the wall for support." },
-        { "exerciseId": "calf_raise", "repetitions": 12, "note": "Lower your heels for three seconds." }
+        { "exerciseId": "sit_to_stand", "repetitions": 8, "tempoSeconds": 6, "note": "Hold your backpack against your chest." },
+        { "exerciseId": "incline_push_up", "repetitions": 8, "tempoSeconds": 6, "note": "Lower for three seconds." },
+        { "exerciseId": "glute_bridge", "repetitions": 10, "tempoSeconds": 6, "note": "Hold the top position for three seconds." },
+        { "exerciseId": "backpack_row", "repetitions": 8, "tempoSeconds": 6, "note": "Put more weight in the bag and lower slowly." },
+        { "exerciseId": "reverse_lunge", "repetitions": 8, "note": "Hold your backpack at your chest if steady." },
+        { "exerciseId": "calf_raise", "repetitions": 12, "tempoSeconds": 5, "note": "Lower your heels slowly." }
       ]
     },
     {
@@ -308,12 +310,12 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "wall_sit", "durationSeconds": 20, "sets": 2, "note": "Slide a little lower." },
-        { "exerciseId": "wall_push_up", "repetitions": 10 },
-        { "exerciseId": "donkey_kick", "repetitions": 10 },
-        { "exerciseId": "backpack_row", "repetitions": 10, "note": "Put more weight in the bag." },
-        { "exerciseId": "split_squat", "repetitions": 8 },
-        { "exerciseId": "calf_raise", "repetitions": 12, "note": "Lower your heels for three seconds." }
+        { "exerciseId": "wall_sit", "durationSeconds": 25, "sets": 2, "note": "Hold your backpack across your lap if comfortable." },
+        { "exerciseId": "incline_push_up", "repetitions": 8, "tempoSeconds": 6, "note": "Lower for three seconds." },
+        { "exerciseId": "good_morning_hinge", "repetitions": 8, "tempoSeconds": 6, "note": "Hug a light backpack to your chest if back-pain free." },
+        { "exerciseId": "backpack_row", "repetitions": 8, "tempoSeconds": 6, "note": "Put more weight in the bag and lower slowly." },
+        { "exerciseId": "split_squat", "repetitions": 8, "tempoSeconds": 5, "note": "Hold your backpack at your chest if steady." },
+        { "exerciseId": "calf_raise", "repetitions": 12, "tempoSeconds": 5, "note": "Lower your heels slowly." }
       ]
     },
     {
@@ -325,12 +327,12 @@
       "rounds": 2,
       "restSeconds": 15,
       "exercises": [
-        { "exerciseId": "step_up", "repetitions": 8 },
-        { "exerciseId": "incline_push_up", "repetitions": 8, "note": "Lower for three seconds." },
-        { "exerciseId": "donkey_kick", "repetitions": 10 },
-        { "exerciseId": "backpack_row", "repetitions": 10, "note": "Put more weight in the bag." },
+        { "exerciseId": "step_up", "repetitions": 8, "tempoSeconds": 6, "note": "Hold your backpack at your chest if steady." },
+        { "exerciseId": "incline_push_up", "repetitions": 8, "tempoSeconds": 6, "note": "Lower for three seconds." },
+        { "exerciseId": "donkey_kick", "repetitions": 10, "tempoSeconds": 5, "note": "Pause briefly at the top." },
+        { "exerciseId": "backpack_row", "repetitions": 8, "tempoSeconds": 6, "note": "Put more weight in the bag and lower slowly." },
         { "exerciseId": "reverse_lunge", "repetitions": 8, "note": "Do it without the wall for support." },
-        { "exerciseId": "calf_raise", "repetitions": 12, "note": "Lower your heels for three seconds." }
+        { "exerciseId": "calf_raise", "repetitions": 12, "tempoSeconds": 5, "note": "Lower your heels slowly." }
       ]
     },
     {
@@ -378,58 +380,163 @@
     {
       "id": "cooldown_a",
       "name": "Cool-down A",
-      "description": "Gentle stretches for the back, hips and chest.",
+      "description": "Gentle stretches for the hips, chest, neck and back.",
       "category": "cooldown",
       "difficulty": "beginner",
       "restSeconds": 5,
       "exercises": [
-        { "exerciseId": "knee_rolls", "repetitions": 10 },
+        { "exerciseId": "chest_stretch", "durationSeconds": 25 },
+        { "exerciseId": "neck_side_stretch", "durationSeconds": 20 },
         { "exerciseId": "hip_flexor_stretch", "durationSeconds": 30 },
-        { "exerciseId": "chest_stretch", "durationSeconds": 30 },
+        { "exerciseId": "knee_rolls", "repetitions": 10 },
         { "exerciseId": "childs_pose", "durationSeconds": 30 }
       ]
     },
     {
       "id": "cooldown_b",
       "name": "Cool-down B",
-      "description": "Gentle stretches for the back, hips and calves.",
+      "description": "Gentle stretches for the calves, neck, hips and back.",
       "category": "cooldown",
       "difficulty": "beginner",
       "restSeconds": 5,
       "exercises": [
-        { "exerciseId": "knee_rolls", "repetitions": 10 },
+        { "exerciseId": "calf_stretch", "durationSeconds": 25 },
+        { "exerciseId": "levator_scapulae_stretch", "durationSeconds": 20 },
         { "exerciseId": "hip_flexor_stretch", "durationSeconds": 30 },
-        { "exerciseId": "calf_stretch", "durationSeconds": 30 },
+        { "exerciseId": "knee_rolls", "repetitions": 10 },
         { "exerciseId": "childs_pose", "durationSeconds": 30 }
       ]
     },
     {
-      "id": "morning_mobility_01",
-      "name": "Morning full-body, spine, neck and face mobility",
-      "description": "About 20 minutes of easy stretching. Move slowly and stay within a comfortable range. Stop neck or jaw movements if they cause pain, dizziness, numbness, locking or painful clicking. Facial exercises can move and engage facial muscles, but they are not proven to sharpen the jawline or reshape the face.",
+      "id": "spine_neck_refresh_01",
+      "name": "Spine, Back and Neck Refresh 01",
+      "description": "Upright morning wake-up, upper-back mobility, hip openers and gentle neck relief for desk workers.",
       "category": "mobility",
       "difficulty": "beginner",
       "restSeconds": 5,
-      "tags": ["full_body", "spine", "neck", "face", "low_impact", "back_friendly"],
+      "tags": ["spine", "neck", "posture", "desk_worker", "back_friendly", "low_impact"],
       "exercises": [
         { "exerciseId": "march_in_place", "durationSeconds": 60 },
         { "exerciseId": "arm_circles", "repetitions": 8 },
         { "exerciseId": "standing_side_bend", "durationSeconds": 20 },
-        { "exerciseId": "cat_cow", "repetitions": 15 },
+        { "exerciseId": "standing_back_extension", "repetitions": 6 },
+        { "exerciseId": "good_morning_hinge", "repetitions": 8 },
+        { "exerciseId": "scapular_squeeze", "repetitions": 10 },
+        { "exerciseId": "chest_stretch", "durationSeconds": 25 },
+        { "exerciseId": "chin_tuck", "repetitions": 8 },
+        { "exerciseId": "neck_rotation", "durationSeconds": 35 },
+        { "exerciseId": "neck_side_stretch", "durationSeconds": 25 },
+        { "exerciseId": "cat_cow", "repetitions": 10 },
+        { "exerciseId": "thread_the_needle", "durationSeconds": 25 },
+        { "exerciseId": "hip_flexor_stretch", "durationSeconds": 30 },
+        { "exerciseId": "knee_rolls", "repetitions": 10 },
+        { "exerciseId": "childs_pose", "durationSeconds": 40 }
+      ]
+    },
+    {
+      "id": "spine_neck_refresh_02",
+      "name": "Spine, Back and Neck Refresh 02",
+      "description": "Adds wall angels and lying deep-neck nods to counter slouching and forward-head posture.",
+      "category": "mobility",
+      "difficulty": "beginner",
+      "restSeconds": 5,
+      "tags": ["spine", "neck", "posture", "desk_worker", "back_friendly", "low_impact"],
+      "exercises": [
+        { "exerciseId": "march_in_place", "durationSeconds": 60 },
+        { "exerciseId": "overhead_reach", "repetitions": 8 },
+        { "exerciseId": "standing_back_extension", "repetitions": 8 },
+        { "exerciseId": "good_morning_hinge", "repetitions": 8 },
+        { "exerciseId": "wall_angel", "repetitions": 8 },
+        { "exerciseId": "chest_stretch", "durationSeconds": 25 },
+        { "exerciseId": "chin_tuck", "repetitions": 8 },
+        { "exerciseId": "neck_rotation", "durationSeconds": 35 },
+        { "exerciseId": "neck_side_stretch", "durationSeconds": 25 },
+        { "exerciseId": "cat_cow", "repetitions": 10 },
         { "exerciseId": "thread_the_needle", "durationSeconds": 30 },
-        { "exerciseId": "childs_pose", "durationSeconds": 60 },
-        { "exerciseId": "knee_rolls", "repetitions": 12 },
-        { "exerciseId": "hip_flexor_stretch", "durationSeconds": 45 },
-        { "exerciseId": "hamstring_stretch", "durationSeconds": 45 },
+        { "exerciseId": "hip_flexor_stretch", "durationSeconds": 30 },
+        { "exerciseId": "supine_chin_tuck", "durationSeconds": 8, "sets": 3 },
+        { "exerciseId": "knee_rolls", "repetitions": 10 },
+        { "exerciseId": "childs_pose", "durationSeconds": 40 }
+      ]
+    },
+    {
+      "id": "spine_neck_refresh_03",
+      "name": "Spine, Back and Neck Refresh 03",
+      "description": "Builds upper-back endurance and adds diagonal neck stretches for tight desk shoulders.",
+      "category": "mobility",
+      "difficulty": "beginner",
+      "restSeconds": 5,
+      "tags": ["spine", "neck", "posture", "desk_worker", "back_friendly", "low_impact"],
+      "exercises": [
+        { "exerciseId": "march_in_place", "durationSeconds": 60 },
+        { "exerciseId": "arm_circles", "repetitions": 8 },
+        { "exerciseId": "standing_side_bend", "durationSeconds": 20 },
+        { "exerciseId": "good_morning_hinge", "repetitions": 10 },
+        { "exerciseId": "wall_angel", "repetitions": 10 },
+        { "exerciseId": "scapular_squeeze", "repetitions": 12 },
+        { "exerciseId": "chest_stretch", "durationSeconds": 30 },
+        { "exerciseId": "chin_tuck", "repetitions": 10 },
+        { "exerciseId": "levator_scapulae_stretch", "durationSeconds": 25 },
+        { "exerciseId": "neck_forward_stretch", "durationSeconds": 20 },
+        { "exerciseId": "cat_cow", "repetitions": 10 },
+        { "exerciseId": "thread_the_needle", "durationSeconds": 30 },
+        { "exerciseId": "hip_flexor_stretch", "durationSeconds": 35 },
+        { "exerciseId": "supine_chin_tuck", "durationSeconds": 10, "sets": 3 },
+        { "exerciseId": "knee_rolls", "repetitions": 10 },
+        { "exerciseId": "childs_pose", "durationSeconds": 40 }
+      ]
+    },
+    {
+      "id": "spine_neck_refresh_04",
+      "name": "Spine, Back and Neck Refresh 04",
+      "description": "Full posture, thoracic, hip and isometric neck-endurance flow for long office days.",
+      "category": "mobility",
+      "difficulty": "beginner",
+      "restSeconds": 5,
+      "tags": ["spine", "neck", "posture", "desk_worker", "back_friendly", "low_impact"],
+      "exercises": [
+        { "exerciseId": "march_in_place", "durationSeconds": 60 },
+        { "exerciseId": "overhead_reach", "repetitions": 8 },
+        { "exerciseId": "standing_back_extension", "repetitions": 8 },
+        { "exerciseId": "good_morning_hinge", "repetitions": 10, "tempoSeconds": 5, "note": "Pause briefly at the bottom." },
+        { "exerciseId": "wall_angel", "repetitions": 10 },
+        { "exerciseId": "scapular_squeeze", "repetitions": 12 },
+        { "exerciseId": "chest_stretch", "durationSeconds": 30 },
+        { "exerciseId": "neck_isometric_hold", "durationSeconds": 8, "sets": 2 },
+        { "exerciseId": "levator_scapulae_stretch", "durationSeconds": 25 },
+        { "exerciseId": "neck_side_stretch", "durationSeconds": 25 },
+        { "exerciseId": "cat_cow", "repetitions": 10 },
+        { "exerciseId": "thread_the_needle", "durationSeconds": 30 },
+        { "exerciseId": "hip_flexor_stretch", "durationSeconds": 35 },
+        { "exerciseId": "supine_chin_tuck", "durationSeconds": 10, "sets": 3 },
+        { "exerciseId": "pelvic_tilt", "repetitions": 8 },
+        { "exerciseId": "knee_to_chest", "durationSeconds": 25 },
+        { "exerciseId": "childs_pose", "durationSeconds": 40 }
+      ]
+    },
+    {
+      "id": "morning_mobility_01",
+      "name": "Morning full-body, spine and neck mobility",
+      "description": "About 17 minutes of easy full-body, spine, hip and neck stretching without facial moves. Move slowly and stop neck movements if they cause pain, dizziness or tingling.",
+      "category": "mobility",
+      "difficulty": "beginner",
+      "restSeconds": 5,
+      "tags": ["full_body", "spine", "neck", "low_impact", "back_friendly"],
+      "exercises": [
+        { "exerciseId": "march_in_place", "durationSeconds": 60 },
+        { "exerciseId": "arm_circles", "repetitions": 8 },
+        { "exerciseId": "standing_side_bend", "durationSeconds": 20 },
         { "exerciseId": "quad_stretch", "durationSeconds": 30 },
         { "exerciseId": "calf_stretch", "durationSeconds": 30 },
-        { "exerciseId": "chest_stretch", "durationSeconds": 60, "note": "Switch arms halfway." },
+        { "exerciseId": "chest_stretch", "durationSeconds": 30 },
         { "exerciseId": "chin_tuck", "repetitions": 10 },
-        { "exerciseId": "neck_rotation", "durationSeconds": 45 },
-        { "exerciseId": "neck_side_stretch", "durationSeconds": 30 },
-        { "exerciseId": "tongue_posture", "durationSeconds": 45 },
-        { "exerciseId": "chin_lift_pucker", "repetitions": 8 },
-        { "exerciseId": "smile_cheek_lift", "durationSeconds": 45 }
+        { "exerciseId": "neck_rotation", "durationSeconds": 40 },
+        { "exerciseId": "neck_side_stretch", "durationSeconds": 25 },
+        { "exerciseId": "cat_cow", "repetitions": 12 },
+        { "exerciseId": "thread_the_needle", "durationSeconds": 30 },
+        { "exerciseId": "hip_flexor_stretch", "durationSeconds": 35 },
+        { "exerciseId": "knee_rolls", "repetitions": 12 },
+        { "exerciseId": "childs_pose", "durationSeconds": 45 }
       ]
     }
   ]

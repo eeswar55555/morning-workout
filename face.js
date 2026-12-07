@@ -14,6 +14,9 @@
  *   pitch    head tilted back (chin lifted)     down    mouth corners pulled down              neck   neck tendons tense
  * The muscles named in the exercise (primaryMuscles / secondaryMuscles: jaw, cheeks, lips, forehead, eyes, neck)
  * are tinted like on the body character, and grow brighter towards the end position.
+ *
+ * `face: { profile: true, to: { tongue: 1 } }` draws a side-view cutaway of the mouth instead (palate, teeth, tongue),
+ * for exercises about where the tongue rests.
  */
 (function (root) {
   'use strict';
@@ -158,17 +161,65 @@
     E.cap.textContent = S.thumb ? '' : (spec.caption || '');
   }
 
+  /* ---------------------------------------------------------------- profile cutaway (face: { profile: true })
+   * Side view of the head, facing right, with the mouth drawn as a cutaway: palate, front teeth and the tongue.
+   * `tongue` 0 = resting low on the floor of the mouth, 1 = whole tongue up on the palate, tip on the spot behind
+   * the upper front teeth. Lips stay closed; the breath arrow shows breathing through the nose. */
+  var TONGUE_LOW = [[168, 95], [160, 93], [146, 95], [132, 100], [123, 110], [124, 124], [140, 119], [156, 109], [165, 101]];
+  var TONGUE_UP = [[172, 84], [164, 79], [150, 77], [136, 79], [127, 88], [124, 124], [142, 117], [158, 104], [168, 92]];
+  function initProfile(g, el, spec, ex, thumb) {
+    var S = { e: {}, profile: true, thumb: thumb }, E = S.e;
+    var svg = g.ownerSVGElement;
+    if (svg) svg.setAttribute('viewBox', '0 -30 260 176');
+    if (g.parentNode) g.parentNode.removeAttribute('transform');
+    el('path', { class: 'tee', d: 'M54 146C64 132 96 127 108 127L154 127C172 127 204 133 214 146Z' }, g);
+    el('path', { class: 'sk', d: closed([[86, 40], [90, 8], [112, -9], [142, -12], [167, 0], [179, 22], [182, 41], [179, 50], [185, 61], [192, 72],
+      [183, 78], [185, 85], [182, 89], [184, 94], [179, 100], [183, 110], [171, 119], [150, 121], [152, 146], [106, 146], [104, 112], [90, 80]]) }, g);
+    el('ellipse', { class: 'ear', cx: 116, cy: 58, rx: 7, ry: 10 }, g);
+    el('path', { class: 'hair', d: closed([[84, 46], [86, 6], [110, -14], [144, -17], [170, -4], [181, 18], [168, 9], [142, 4], [116, 9], [102, 28], [98, 50], [92, 64]]) }, g);
+    el('path', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:var(--hair);stroke-width:3', d: 'M162 38Q170 35 178 39' }, g);
+    el('ellipse', { class: 'eye', cx: 172, cy: 48, rx: 2.2, ry: 1.6 }, g);
+    /* the cutaway */
+    el('path', { style: 'fill:#5c2632;opacity:.9', d: closed([[177, 86], [172, 79], [158, 73], [140, 73], [126, 79], [118, 92], [116, 110], [119, 125], [134, 121], [152, 112], [168, 100], [176, 93]]) }, g);
+    E.tongue = el('path', { style: 'fill:#e57f8c;stroke:#b8545f;stroke-width:.8' }, g);
+    el('path', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:#f3d6cc;stroke-width:3.2', d: 'M175 85Q160 72 136 76Q127 79 123 86' }, g);
+    el('path', { style: 'fill:#fff;stroke:#cfd8df;stroke-width:.6', d: 'M174 81L179 82L178 88.5L173.5 88Z' }, g);
+    el('path', { style: 'fill:#fff;stroke:#cfd8df;stroke-width:.6', d: 'M172.5 90L177.5 90L177 96L172 95Z' }, g);
+    el('path', { class: 'lip', d: closed([[179, 84], [185, 85], [184, 89], [179, 88.5]]) }, g);
+    el('path', { class: 'lip', d: closed([[179, 89.5], [184, 90], [185, 94], [179, 93.5]]) }, g);
+    E.spot = el('circle', { cx: 171.5, cy: 81, r: 1.8, style: 'fill:var(--mus)' }, g);
+    E.breath = el('path', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:var(--mus);stroke-width:1.5;stroke-dasharray:.1 3.6', d: 'M214 82Q202 80 191 77' }, g);
+    E.breathHead = el('path', { style: 'fill:var(--mus)', d: 'M189 76.6L194.4 74.4L193.6 79.6Z' }, g);
+    if (!thumb) {
+      [['palate', 214, 58, 152, 73], ['tongue', 214, 112, 150, 101]].forEach(function (L) {
+        el('path', { fill: 'none', style: 'stroke:var(--label);stroke-width:.7;opacity:.7', d: 'M' + (L[1] - 2) + ' ' + (L[2] - 2) + 'L' + L[3] + ' ' + L[4] }, g);
+        var t = el('text', { x: L[1], y: L[2], class: 'pr-label', style: 'font-size:7px' }, g); t.textContent = L[0];
+      });
+    }
+    E.cap = el('text', { x: 134, y: 141, 'text-anchor': 'middle', style: 'fill:#fff;font:600 8px system-ui,sans-serif;opacity:.92' }, g);
+    return S;
+  }
+  function drawProfile(S, spec, e) {
+    var from = spec.from || {}, to = spec.to || {}, E = S.e;
+    var up = lerp(from.tongue || 0, to.tongue != null ? to.tongue : 1, e);
+    E.tongue.setAttribute('d', closed(TONGUE_LOW.map(function (p, i) { return [lerp(p[0], TONGUE_UP[i][0], up), lerp(p[1], TONGUE_UP[i][1], up)]; })));
+    E.spot.style.opacity = r1(0.35 + 0.65 * up);
+    E.breath.style.opacity = E.breathHead.style.opacity = r1(Math.max(0, up - 0.4) / 0.6);
+    E.cap.textContent = S.thumb ? '' : (spec.caption || '');
+  }
+
   /* Build the anim object the illustration engine understands (see illus.js: custom drawings). */
   function build(spec, ex) {
     return {
       poses: [{}, {}], face: true, noFloor: true, dynamic: !!spec.dynamic, down: spec.down, _cfg: {}, _ex: ex,
       custom: function (g, u, el, pos, mirror) {
-        if (!g._face || !g.firstChild) {
+        if (!g._face || !g.firstChild || !!g._face.profile !== !!spec.profile) {
           g.innerHTML = '';
           var svg = g.ownerSVGElement, thumb = !!(svg && svg.parentNode && /(^|\s)thumb(\s|$)/.test(svg.parentNode.className || ''));
-          g._face = init(g, el, spec, ex, thumb);
+          g._face = spec.profile ? initProfile(g, el, spec, ex, thumb) : init(g, el, spec, ex, thumb);
         }
-        draw(g._face, spec, ex, Math.min(1, Math.max(0, pos == null ? 0.25 : pos)), mirror ? -1 : 1);
+        var e = Math.min(1, Math.max(0, pos == null ? 0.25 : pos));
+        if (spec.profile) drawProfile(g._face, spec, e); else draw(g._face, spec, ex, e, mirror ? -1 : 1);
       }
     };
   }

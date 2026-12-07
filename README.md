@@ -43,12 +43,13 @@ exercise → rest → **"Next up: Push ups, 3-2-1"** → next exercise, with no 
 Today's session is **day N of your training plan** (Settings → *Training plan* picks the plan and lets you change the current day).
 The plan moves on one day at a time. It can hold workout days (one workout, or several done one after another, e.g. warm-up,
 strength, stability, cool-down), **rest days** and notes. After the last day it starts again. Variety comes from the plan pointing at
-different workouts on different days. The bundled *Morning full-body · 12 weeks* plan alternates three strength circuits and makes
-day 7 of each week a lighter day. Workout Studio > Exercises can switch exercises off; they are skipped in every workout.
+different workouts on different days. The bundled *Morning full-body · 12 weeks* plan alternates three full-body strength mornings with
+three spine, back and neck refresh mornings, and makes day 7 of each week a rest day. Workout Studio > Exercises can switch exercises off; they are skipped in every workout.
 
 ## Progression
-Progression is data, not code: a plan's later days simply point at harder workouts. *Morning full-body · 12 weeks* follows the six
-stages of the original routine (one round → second round → more reps → harder versions → slower lowering → added load), two weeks each.
+Progression is data, not code: a plan's later days simply point at harder workouts. *Morning full-body · 12 weeks* (84 days) follows six
+two-week stages (one round → second round → more reps → harder versions → slower lowering → added load) on strength days while progressing
+posture, spine and neck endurance on alternating days. Slow-lowering entries set `tempoSeconds` so the player paces them.
 The plan advances daily by itself. At the start of each new week the app checks the last 7 days: with 5 or more sessions finished with good
 form, 2+ reps in reserve and back pain no worse than usual it says "great week"; otherwise it offers **Repeat last week**, and after a
 pain flare **Go back one week**. You answer two quick questions after each workout, and (optionally) log your back pain 0–10 each morning.
@@ -62,7 +63,11 @@ The **Studio** tab is where you build things, with forms and pickers (never JSON
   or tap any day to pick one or several workouts, or a rest day. The timeline is shown week by week; a week can be copied to all weeks.
   *Use this plan* starts it today.
 - **Exercises:** the full library with search and filters, plus *New exercise* (name, reps / timed / hold, muscles, body area,
-  steps, and which existing picture it should borrow).
+  sides, seconds per rep, steps, cue, breathing, common mistake, and which existing picture it should borrow). Tap ⋯ on a built-in
+  exercise to duplicate it into your own editable copy.
+- **AI on the phone:** *Studio → AI → Copy AI prompt* copies the AI brief (same text as `npm run ai-brief`, plus your own items);
+  paste it into any AI chat with your request, then *Import AI pack* (paste the reply or pick a .json file). It is checked with the same
+  rules as `npm run validate`, you see what will be added or replaced, and it is saved as your own items.
 Built-in workouts, plans and exercises are read-only; **Customize** or **Duplicate** gives you your own editable copy. Your own items are
 stored on the phone, separately from the built-in content (and are included in *Progress > Save a backup*).
 

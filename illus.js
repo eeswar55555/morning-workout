@@ -13,8 +13,10 @@
  *
  * FRONT pose format (angles in degrees, 0 = hanging straight down, 90 = out to the side, 180 = straight up,
  * positive = away from the body midline; the right side mirrors the left automatically):
- *   { hip: [x, y], t: lean, h: head tilt, aL: [upperArm, foreArm], aR: [..] (default = mirror of aL),
+ *   { hip: [x, y], t: lean, h: head tilt (ear to shoulder), yaw: head turn (+ = towards viewer-right),
+ *     aL: [upperArm, foreArm], aR: [..] (default = mirror of aL),
  *     lL: [thigh, shin] | { to: [outwardOffset, ankleY] }, lR: (default = mirror of lL) }
+ *   Angle limbs may add length factors [a1, a2, s1, s2] for bones pointing towards / away from the viewer.
  */
 (function (root) {
   'use strict';
@@ -240,7 +242,7 @@
       /* neck + head */
       var hd = j.head, nv = [hd[0] - sh[0], hd[1] - sh[1]];
       E.neck.setAttribute('d', closed(tube(line([sh[0] + nv[0] * 0.05, sh[1] + nv[1] * 0.05], [hd[0] - nv[0] * 0.1, hd[1] - nv[1] * 0.1]), P_NECK, 0, 1, 0, { n: 3 })));
-      E.head.setAttribute('transform', 'translate(' + r1(hd[0]) + ' ' + r1(hd[1]) + ') rotate(' + r1(Math.atan2(nv[0], -nv[1]) * D) + ')');
+      E.head.setAttribute('transform', 'translate(' + r1(hd[0]) + ' ' + r1(hd[1]) + ') rotate(' + r1(j.hf != null ? 180 - j.hf : Math.atan2(nv[0], -nv[1]) * D) + ')');
       /* arms */
       for (i = 0; i < 2; i++) {
         var A = arms[i], kk = A[0], up = line(sh, A[1]), fo = line(A[1], A[2]);
@@ -304,6 +306,7 @@
   function limbF(root, spec, sg, l1, l2, cx, outward) {   // sg: -1 viewer-left, +1 viewer-right
     if (Array.isArray(spec)) {
       var a = dirA(spec[0]), b = dirA(spec[1]);
+      l1 *= spec[2] != null ? spec[2] : 1; l2 *= spec[3] != null ? spec[3] : 1;
       var j = [root[0] + sg * a[0] * l1, root[1] + a[1] * l1];
       return [j, [j[0] + sg * b[0] * l2, j[1] + b[1] * l2]];
     }
@@ -312,7 +315,7 @@
   }
   function mixAny(a, b, u) {
     if (typeof a === 'number') return lerp(a, b, u);
-    if (Array.isArray(a)) return a.map(function (v, i) { return mixAny(v, b[i], u); });
+    if (Array.isArray(a)) return a.map(function (v, i) { return b && b[i] !== undefined ? mixAny(v, b[i], u) : v; });
     if (a && typeof a === 'object') { var o = {}; for (var k in a) o[k] = b && b[k] !== undefined ? mixAny(a[k], b[k], u) : a[k]; return o; }
     return a;
   }
@@ -365,7 +368,8 @@
     var aL = p.aL || p.aR, aR = p.aR || p.aL, lL = p.lL || p.lR, lR = p.lR || p.lL;
     var A1 = limbF(sL, aL, -1, LEN.ua, LEN.fa, H[0]), A2 = limbF(sR, aR, 1, LEN.ua, LEN.fa, H[0]);
     var L1 = limbF(hL, lL, -1, LEN.th, LEN.sh, H[0]), L2 = limbF(hR, lR, 1, LEN.th, LEN.sh, H[0]);
-    return { hip: H, S0: S0, sL: sL, sR: sR, head: head, hL: hL, hR: hR, elL: A1[0], haL: A1[1], elR: A2[0], haR: A2[1], knL: L1[0], anL: L1[1], knR: L2[0], anR: L2[1], roll: p.t || 0, hr: hr };
+    var yaw = p.yaw || 0, nose = [head[0] + Math.cos(hr) * Math.sin(rad(yaw)) * 8, head[1] + Math.sin(hr) * Math.sin(rad(yaw)) * 8 + 2];
+    return { hip: H, S0: S0, sL: sL, sR: sR, head: head, hL: hL, hR: hR, elL: A1[0], haL: A1[1], elR: A2[0], haR: A2[1], knL: L1[0], anL: L1[1], knR: L2[0], anR: L2[1], roll: p.t || 0, hr: hr, yaw: yaw, nose: nose };
   }
 
   function FrontRig(g, o) {
@@ -387,11 +391,25 @@
     E.head = el('g', {}, g);
     if (flat) el('circle', { class: 'gh', r: 9.3 }, E.head); else {
       el('path', { class: 'hair', 'data-pony': 1, style: 'display:none', d: 'M-9.6-4C-13.6 4-12.4 15-8.4 19C-7 11-7.6 3-8.4-1ZM9.6-4C13.6 4 12.4 15 8.4 19C7 11 7.6 3 8.4-1Z' }, E.head);
-      el('circle', { class: 'ear', cx: -9.2, cy: 0.5, r: 2.2 }, E.head); el('circle', { class: 'ear', cx: 9.2, cy: 0.5, r: 2.2 }, E.head);
+      E.ears = [el('circle', { class: 'ear', cx: -9.2, cy: 0.5, r: 2.2 }, E.head), el('circle', { class: 'ear', cx: 9.2, cy: 0.5, r: 2.2 }, E.head)];
       el('path', { class: 'sk', d: 'M-8.6-1C-8.6-8-4-10.4 0-10.4C4-10.4 8.6-8 8.6-1C8.6 4 6.4 9 0 10.2C-6.4 9-8.6 4-8.6-1Z' }, E.head);
-      el('path', { class: 'hair', d: 'M-9.2 0C-10.6-8-5-12.2 0-12.2C5-12.2 10.6-8 9.2 0C8.6-3.6 5.4-6.4 0-6.4C-5.4-6.4-8.6-3.6-9.2 0Z' }, E.head);
-      el('circle', { class: 'eye', cx: -3.3, cy: -0.6, r: 0.95 }, E.head); el('circle', { class: 'eye', cx: 3.3, cy: -0.6, r: 0.95 }, E.head);
-      el('path', { class: 'mouth', d: 'M-2.2 4.6Q0 6.2 2.2 4.6' }, E.head);
+      E.cap = el('path', { class: 'hair', d: 'M-9.2 0C-10.6-8-5-12.2 0-12.2C5-12.2 10.6-8 9.2 0C8.6-3.6 5.4-6.4 0-6.4C-5.4-6.4-8.6-3.6-9.2 0Z' }, E.head);
+      E.eyes = [el('circle', { class: 'eye', cx: -3.3, cy: -0.6, r: 0.95 }, E.head), el('circle', { class: 'eye', cx: 3.3, cy: -0.6, r: 0.95 }, E.head)];
+      E.fnose = el('path', { class: 'nose' }, E.head);
+      E.mouth = el('path', { class: 'mouth', d: 'M-2.2 4.6Q0 6.2 2.2 4.6' }, E.head);
+    }
+    /* head turn (yaw): the face features slide towards the turn, the ear on that side tucks behind the head */
+    function drawYaw(yaw) {
+      if (!E.eyes || E.yaw === yaw) return;
+      E.yaw = yaw;
+      var s = Math.sin(rad(yaw)), c = Math.cos(rad(yaw)), dx = 6.4 * s;
+      E.eyes[0].setAttribute('cx', r1(-3.3 * c + dx)); E.eyes[1].setAttribute('cx', r1(3.3 * c + dx));
+      E.eyes[0].setAttribute('r', r1(0.95 * (s > 0 ? 1 - 0.3 * s : 1))); E.eyes[1].setAttribute('r', r1(0.95 * (s < 0 ? 1 + 0.3 * s : 1)));
+      E.mouth.setAttribute('d', 'M' + r1(dx - 2.2 * c) + ' 4.6Q' + r1(dx) + ' 6.2 ' + r1(dx + 2.2 * c) + ' 4.6');
+      E.fnose.setAttribute('d', Math.abs(s) < 0.04 ? 'M0 0' : 'M' + r1(dx * 0.92) + ' -0.6L' + r1(dx * 0.92 + 3.4 * s) + ' 2.9L' + r1(dx * 0.92) + ' 3.3Z');
+      E.ears[0].setAttribute('r', r1(2.2 * Math.max(0, 1 + 1.7 * Math.min(0, s))));
+      E.ears[1].setAttribute('r', r1(2.2 * Math.max(0, 1 - 1.7 * Math.max(0, s))));
+      E.cap.setAttribute('transform', 'translate(' + r1(-dx * 0.22) + ' 0)');
     }
     if (!flat && !o.nomus) E.mus = el('g', { class: 'mus near' }, g);
     if (!flat) E.equip = el('g', {}, g);
@@ -444,6 +462,7 @@
       var sc = at(0, 41), hd = j.head;
       E.neck.setAttribute('d', closed(tube(line(sc, [hd[0] - Math.sin(j.hr) * 3, hd[1] + Math.cos(j.hr) * 3]), prof([[0, 4.2, 4.2], [1, 3.6, 3.6]]), 0, 1, 0, { n: 3 })));
       E.head.setAttribute('transform', 'translate(' + r1(hd[0]) + ' ' + r1(hd[1]) + ') rotate(' + r1(j.hr * D) + ')');
+      drawYaw(j.yaw || 0);
       /* muscles */
       muscles.forEach(function (mu) {
         var m = mu.m, d = 'M0 0';
@@ -494,7 +513,9 @@
     var lite = !!(svg.parentNode && /(^|\s)thumb(\s|$)/.test(svg.parentNode.className || ''));
     svg.setAttribute('viewBox', '0 -16 ' + VW + ' 176');
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-    svg.setAttribute('role', 'img');
+    if (lite) { svg.removeAttribute('role'); svg.setAttribute('aria-hidden', 'true'); }   // thumbnails sit next to the exercise name
+    else { svg.setAttribute('role', 'img'); svg.removeAttribute('aria-hidden'); }
+    svg.setAttribute('focusable', 'false');
     svg.innerHTML = '';
     var world = el('g', {}, svg), back = el('g', {}, world), gGhost = el('g', { class: 'ghost' }, world), gTrail = el('g', {}, world), gBody = el('g', {}, world);
     var gCustom = el('g', {}, world);
@@ -525,8 +546,16 @@
       var t = el('tspan', {}, label); t.textContent = 'Targets: ' + names.join(' · ');
     }
 
+    function ariaLabel(anim) {
+      if (lite) return;
+      var ex = exFor(anim), v = anim && anim._viewId;
+      if (ex && ex.name) svg.setAttribute('aria-label', ex.name + ' demonstration' + (v ? ', ' + (v === 'close-up' ? 'close-up' : v + ' view') : ''));
+      else svg.setAttribute('aria-label', 'Exercise demonstration');
+    }
+
     function setAnim(anim, mirror) {
       cur.anim = anim; cur.mirror = !!mirror;
+      ariaLabel(anim);
       back.innerHTML = ''; gGhost.innerHTML = ''; gTrail.innerHTML = ''; gBody.innerHTML = ''; gCustom.innerHTML = '';
       if (!(anim && anim.noFloor)) {
         el('rect', { x: -600, y: FLOOR, width: VW + 1200, height: 200, class: 'floor' }, back);
@@ -564,13 +593,14 @@
     /* dashed path of the joint that travels furthest, with an arrow in the direction of the effort */
     function buildTrail(anim, c) {
       var K = 48, keys = cur.front ? ['haL', 'anL', 'head', 'hip'] : ['haN', 'anN', 'knN', 'sh', 'hip', 'head'];
+      if (c.track && keys.indexOf(c.track) < 0) keys = keys.concat(c.track);
       var best = null, bestLen = 0, paths = {};
       keys.forEach(function (k) { paths[k] = []; });
       for (var i = 0; i <= K; i++) {
         var u = i / K, j = jointsAt(anim, F.cyclePos(anim, u), cur.front);
-        keys.forEach(function (k) { paths[k].push(j[k].slice()); });
+        keys.forEach(function (k) { if (j[k]) paths[k].push(j[k].slice()); });
       }
-      var want = c.track && paths[c.track] ? [c.track] : keys;
+      var want = c.track && paths[c.track] && paths[c.track].length ? [c.track] : keys;
       want.forEach(function (k) {
         var L = 0, p = paths[k];
         for (var i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
@@ -601,7 +631,10 @@
   }
 
   /* ---------------------------------------------------------------- hook everything up */
-  var Illus = { create: create, female: false, showEnd: true, solveFront: solveFront };
+  /* a tapered limb outline from A to B (radius ra -> rb), for custom drawings in animations.js */
+  function seg(A, B, ra, rb) { return closed(tube(line(A, B), prof([[0, ra, ra], [1, rb, rb]]), 0, 1, 0)); }
+
+  var Illus = { create: create, female: false, showEnd: true, solveFront: solveFront, seg: seg };
   root.Illus = Illus;
   F.create = create;
 

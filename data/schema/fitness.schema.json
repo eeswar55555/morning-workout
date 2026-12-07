@@ -67,6 +67,7 @@
         "durationSeconds": { "type": "integer", "minimum": 1, "description": "Only for exercises of type time or hold" },
         "sets": { "type": "integer", "minimum": 1 },
         "restSeconds": { "type": "integer", "minimum": 0 },
+        "tempoSeconds": { "type": "number", "minimum": 1, "maximum": 20, "description": "Seconds per repetition for this entry only (e.g. 6 for a slow 3 s lowering). Overrides the exercise's tempoSeconds" },
         "note": { "type": "string" }
       }
     },
